@@ -1,0 +1,2724 @@
+---
+title: "analysis"
+author: "Barry Gorman"
+date: "2025-11-13"
+output:
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(readxl)
+library(janitor)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(irr)
+library(ggsignif)
+library(effsize)
+library(multcompView) 
+library(knitr)
+library(DescTools)
+library(car)
+library(marginaleffects)
+library(fixest)
+library(ggeffects)
+library(ordinal)
+library(Hmisc)
+library(scales)
+library(brunnermunzel)
+library(boot)
+library(samplesizeCMH)
+library(pwr)
+options(scipen = 999)
+```
+## This rmarkdown file is laid out into the following sections:
+
+### Part I (the studies coded by just BG) 
+(See \hyperref[part_i]{page \pageref{part_i}})
+
+- DVs stated within hypothesis (See \hyperref[hypothesis_dvs]{page \pageref{hypothesis_dvs}} for details) 
+
+- Hypothesis direction (See \hyperref[hypothesis_direction]{page \pageref{hypothesis_direction}} for details) 
+
+- *A priori* sample size estimation (See \hyperref[a_priori_sample_size_estimation]{page \pageref{a_priori_sample_size_estimation}} for details) 
+
+- Umbrella terms (See \hyperref[umbrella_terms]{page \pageref{umbrella_terms}} for details) 
+
+- Statistical tests believed to be conducted (See \hyperref[statistical_tests]{page \pageref{statistical_tests}} for details). 
+
+- DVs tested (See \hyperref[dvs_tested]{page \pageref{dvs_tested}} for details) 
+
+- Reporting Equality (See \hyperref[reporting_equality]{page \pageref{reporting_equality}} for details) 
+
+- Reported outcome by original authors (See \hyperref[reported_outcome]{page \pageref{reported_outcome}} for details) 
+
+- \textcolor{red}{Secondary Hypothesis} (See \hyperref[hypothesis_2]{page \pageref{hypothesis_2}} for details) 
+
+
+### Part II (the low and high stat:hypo ratio studies coded by meta-scientists and researchers) 
+(See \hyperref[part_ii]{page \pageref{part_ii}}) 
+
+- Descriptives (See \hyperref[descriptives]{page \pageref{descriptives}} for details)
+
+- \textcolor{red}{Primary Hypothesis} (See \hyperref[hypothesis_1]{page \pageref{hypothesis_1}} for details). 
+
+- Meta-scientists vs Researchers responses (See \hyperref[ms_vs_res]{page \pageref{ms_vs_res}} for details).
+
+
+- PICO Clarity within hypotheses (See \hyperref[PICO_Clarity]{page \pageref{PICO_Clarity}} for details) 
+
+- DV Clarity within hypotheses (See \hyperref[DV_Clarity]{page \pageref{DV_Clarity}} for details)  
+
+- Directionality Clarity within hypotheses (See \hyperref[Dir_Clarity]{page \pageref{Dir_Clarity}} for details)  
+
+### Part I Inter-rater Agreement  
+
+- See \hyperref[part_i_agree]{page \pageref{part_i_agree}} for details 
+
+
+### Part II Inter-rater Agreement 
+
+- See \hyperref[part_ii_agree]{page \pageref{part_ii_agree}} for details 
+
+
+\newpage
+\phantomsection
+\label{part_i}
+
+```{r load part I data}
+
+# loading data
+part_I_df <- read_excel("Data/part_i_data.xlsx", sheet = 1)
+part_I_agreement_df <- read_excel("Data/internal_validity_data.xlsx", sheet = 1)
+
+```
+
+
+# Part I (the studies coded by just BG)
+
+(All aims below are labelled according to their aim number in the preregistration document)
+
+## Aim 1: proportion of screened original studies which state a hypothesis. 
+```{r rename part I columns, echo=FALSE}
+
+# rename long columns
+part_I_df <- part_I_df %>% clean_names()
+part_I_df <- part_I_df %>%
+  rename(
+    coder_name = name,
+    study_id = study_name,
+    hypothesis_stated = is_a_hypothesis_statement_present_in_the_introduction_section_a_hypothesis_is_any_statement_within_the_introduction_section_where_the_authors_are_clearly_testing_a_hypothesis_i_e_they_are_making_a_prediction_the_auaims_au_of_the_paper_should_not_be_considered_as_a_hypothesis_example_keywords_describing_a_hypothesis_making_a_prediction_hypothesise_postulate_predict_expect_etc_if_there_is_any_ambiguity_the_study_should_not_be_considered_and_the_response_should_be_no,
+    hypothesis_dvs = what_is_the_number_of_dependent_variables_stated_within_all_hypotheses_dependent_variables_are_defined_as_the_values_of_which_are_influenced_by_other_variables_and_can_be_listed_as_a_specific_variable_an_umbrella_term_or_a_grouping_of_dependent_factors_within_the_study_example_our_primary_hypothesis_was_that_a_larger_relative_pitch_area_will_elicit_a_higher_number_of_high_speed_runs_our_secondary_hypothesis_was_that_sprints_would_also_be_higher_answer_2_dependent_variables_i_e_high_speed_runs_and_sprints,
+    hypothesis_direction = is_there_specific_reference_to_the_direction_of_effect_expected_for_all_variables_within_the_hypothesis_or_hypotheses_specifically_indicating_no_effect_is_also_included_here,
+    power_analysis = is_an_a_priori_power_analysis_statement_present_i_e_any_statement_in_the_paper_that_attempts_to_justify_the_sample_size_smallest_effect_size_of_interest_or_intended_statistical_power_prior_to_data_collection,
+    power_analysis_dvs = only_considering_dependent_variables_which_are_listed_in_the_hypothesis_how_many_variables_is_the_study_powered_for_i_e_how_many_individual_effects_are_considered_when_considering_the_intended_sample_size_or_power_of_the_study_answer_0_if_the_study_doesnt_state_how_many_dependent_variables_are_used_to_power_the_study,
+    hypothesis_dvs_same_as_results_dvs = is_the_terminology_used_to_reference_all_the_dependent_variables_in_the_hypothesis_statement_identical_to_the_terminology_in_the_results_section_for_example_if_the_authors_use_an_umbrella_term_au_jump_performance_au_in_the_hypothesis_but_test_specific_variables_au_peak_power_at_take_off_au_au_jump_height_au_in_the_results_section_this_is_a_au_no_au_response_this_is_not_including_additional_variables_not_mentioned_within_the_hypothesis,
+    num_statistical_test = on_the_basis_of_reported_p_values_reference_to_significance_and_reports_in_tables_and_figures_how_many_statistical_tests_do_you_believe_the_authors_conducted_a_statistical_test_is_defined_as_any_statistical_result_in_which_a_p_value_will_be_calculated_ai_including_post_hoc_tests_interactions_and_main_effects_count_as_separate_tests_this_is_not_including_baseline_characterisation_or_assumptions_tests_tests_of_validity_and_reliability,
+    num_dvs_tested = what_is_the_number_of_unique_named_dependent_variables_tested_within_the_results_section_for_example_if_an_author_aimed_to_measure_peak_power_but_measured_it_at_2_and_5_minutes_during_a_time_trial_this_would_count_as_2_unique_named_dependent_variables_predictors_in_a_model_are_considered_independent_factors,
+    reporting_equality = are_all_tests_reported_equally_regardless_of_significance_in_the_results_section_this_does_not_account_for_the_quality_in_reporting_practices_just_for_equality_of_reporting_within_the_results_section_of_this_paper_for_example_if_a_study_states_the_p_value_effect_size_and_confidence_interval_only_for_significant_results_then_this_is_a_no_response,
+    reported_hypothesis_outcome = only_on_the_basis_of_the_language_used_in_the_discussion_do_the_authors_accept_or_reject_their_primary_or_first_listed_hypothesis
+  ) %>%
+  select(coder_name, study_id, journal_of_the_current_study, hypothesis_stated, examined_difference, hypothesis_dvs, hypothesis_direction, power_analysis,power_analysis_dvs, hypothesis_dvs_same_as_results_dvs, num_statistical_test, num_dvs_tested, reporting_equality, reported_hypothesis_outcome)
+
+```
+
+```{r aim 1}
+
+# proportion of studies stating a hypothesis
+tibble(Value = part_I_df[["hypothesis_stated"]]) %>%
+  count(Value, name = "Frequency") %>%
+  mutate(Percentage = round((Frequency / sum(Frequency)) * 100, 1))
+
+# filter part_I_df to include only studies stating a hypothesis (& examined a difference) 
+part_I_df <- part_I_df %>%
+  filter(hypothesis_stated == "Yes", examined_difference == "Yes")
+
+```
+## Journal specifics
+```{r, echo=FALSE}
+
+# plot the number of total studies from each specific journal
+part_I_df %>%
+  count(`journal_of_the_current_study`) %>%
+  bind_rows(
+    # BJSM had no studies which met all inclusion/exclusion criteria
+    tibble(`journal_of_the_current_study` = "BJSM", n = 0)) %>% 
+  ggplot(aes(x = `journal_of_the_current_study`, y = n)) +
+  geom_col(fill = "grey", color = "black") +
+  geom_text(aes(label = n),
+            vjust = -0.3,                
+            size = 3.5,
+            fontface = "bold") +
+  labs(x = "Journal Name", y = "Study Count") +
+  theme_classic(base_size = 12) + 
+  theme(
+    axis.text.x  = element_text(angle = 45, hjust = 1, face = "bold"),
+    axis.text.y  = element_text(face = "bold"),
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold"))
+
+ggsave("Figures/ journal_study_count.png", 
+       dpi = 300,          
+       width = 8, height = 6, 
+       units = "in")
+
+```
+\newpage
+\phantomsection
+\label{hypothesis_dvs}
+
+## Aim 2: average number of unique, named dependent variables stated within hypotheses.
+```{r aim 2}
+
+# normality - Shapiro-Wilk used due to ties and the data not being continuous
+shapiro.test((part_I_df[["hypothesis_dvs"]]))
+
+# qq plot
+qqnorm(part_I_df$hypothesis_dvs)
+qqline(part_I_df$hypothesis_dvs, col = "red")
+
+# descriptive data
+median(part_I_df[["hypothesis_dvs"]])
+min(part_I_df[["hypothesis_dvs"]])
+max(part_I_df[["hypothesis_dvs"]])
+
+# bootstrap
+hypo_dv_bootstrap <- boot(data = part_I_df, statistic = function(data, indices) {
+  median(data$hypothesis_dvs[indices], na.rm = TRUE)
+}, R = 5000)
+boot.ci(hypo_dv_bootstrap, conf = 0.95, type = c("perc", "bca"))
+
+# frequency of dvs in the hypothesis statements
+tibble(Value = part_I_df[["hypothesis_dvs"]]) %>%
+  count(Value, name = "Frequency") %>%
+  mutate(Percentage = round((Frequency / sum(Frequency)) * 100, 1))
+
+```
+```{r, echo=FALSE}
+
+# plot the frequency of the number of dvs in the hypothesis statements
+part_I_df %>%
+  count(hypothesis_dvs, name = "Frequency") %>%
+  mutate(Percentage = round((Frequency / sum(Frequency)) * 100, 1)) %>%
+  ggplot(aes(x = hypothesis_dvs, 
+             y = Percentage)) +
+  geom_col(fill = "grey", color = "black") +
+  coord_cartesian(ylim = c(0, 30)) +
+  geom_text(aes(label = paste0(round((Frequency / sum(Frequency)) * 100, 1), "%")),
+            vjust = -0.3,
+            size = 3.5,
+            fontface = "bold") +
+  labs(x = "Number of Named DVs Stated Within the Hypothesis Statement", y = "Relative Frequency (%)") +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x  = element_text(face = "bold"),
+    axis.text.y  = element_text(face = "bold"),
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold")) +
+  scale_x_continuous(breaks = unique(part_I_df$hypothesis_dvs)) 
+
+ggsave("Figures/ hypothesis_dvs_freq.png", 
+       dpi = 300,          # resolution 
+       width = 8, height = 6, 
+       units = "in")  
+
+```
+\newpage
+\phantomsection
+\label{hypothesis_direction}
+
+## Aim 3: proportion of studies (containing a hypothesis) which state the direction of the hypothesis for all dependent variables within the hypothesis.
+```{r aim 3}
+
+# frequency of directionality for all DVs the hypothesis statements
+tibble(Value = part_I_df[["hypothesis_direction"]]) %>%
+  count(Value, name = "Frequency") %>%
+  mutate(Percentage = round((Frequency / sum(Frequency)) * 100, 1))
+
+```
+\newpage
+\phantomsection
+\label{a_priori_sample_size_estimation}
+
+## Aim 4a: proportion of studies (containing a hypothesis) which conduct an a priori sample size estimation.
+```{r aim 4a}
+
+tibble(Value = part_I_df[["power_analysis"]]) %>%
+  count(Value, name = "Frequency") %>%
+  mutate(Percentage = round((Frequency / sum(Frequency)) * 100, 1))
+
+```
+
+## Aim 4b: subsequently determine the average number of dependent variables the studies are powered for.
+```{r aim 4b}
+part_I_df[["power_analysis_dvs"]] %>%
+  na.omit() %>%
+  # normality - Shapiro-Wilk used due to ties and the data not being continuous
+  shapiro.test() 
+  
+# descriptive data
+median(part_I_df[["power_analysis_dvs"]], na.rm = TRUE)
+min(part_I_df[["power_analysis_dvs"]], na.rm = TRUE)
+max(part_I_df[["power_analysis_dvs"]], na.rm = TRUE)
+  
+# frequency of dvs in the power analysis statements
+tibble(Value = part_I_df[["power_analysis_dvs"]]) %>%
+  na.omit() %>%
+  count(Value, name = "Frequency") %>%
+  mutate(Percentage = round((Frequency / sum(Frequency)) * 100, 1))
+```
+
+```{r, echo=FALSE}
+
+# plot the frequency of the number of dvs in the hypothesis statements
+part_I_df %>%
+  filter(!is.na(power_analysis_dvs)) %>%
+  count(power_analysis_dvs, name = "Frequency") %>%
+  mutate(Percentage = round((Frequency / sum(Frequency)) * 100, 1)) %>%
+  ggplot(aes(x = power_analysis_dvs, 
+             y = Percentage)) +
+  geom_col(fill = "grey", color = "black") +
+  coord_cartesian(ylim = c(0, 80)) +
+  geom_text(aes(label = paste0(round((Frequency / sum(Frequency)) * 100, 1), "%")),
+            vjust = -0.3,
+            size = 3.5,
+            fontface = "bold") +
+  labs(x = "Number of DVs in Sample Size Estimation Statement Matching Hypothesis \nStatement in Those Studies Which Stated a Sample Size Estimation \nStatement", y = "Relative Frequency (%)") +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x  = element_text(face = "bold"),
+    axis.text.y  = element_text(face = "bold"),
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold")) 
+
+```
+\newpage
+\phantomsection
+\label{umbrella_terms}
+
+## Aim 5: proportion of studies (containing a hypothesis) which test all dependent variables exactly as named within the hypothesis statement
+```{r aim 5}
+
+# frequency of DVs tested exactly as stated within the hypothesis
+tibble(Value = part_I_df[["hypothesis_dvs_same_as_results_dvs"]]) %>%
+  count(Value, name = "Frequency") %>%
+  mutate(Percentage = round((Frequency / sum(Frequency)) * 100, 1))
+
+```
+\newpage
+\phantomsection
+\label{statistical_tests}
+
+## Aim 6a: average, normalized ratio of the number of statistical tests conducted within the results section to: the number of named dependent variables stated within the hypothesis statement  (stat:hypo)
+```{r aim 6}
+
+# normality - Shapiro-Wilk used due to ties
+shapiro.test(as.numeric(part_I_df[["num_statistical_test"]]))
+
+# qq plot
+qqnorm(part_I_df$num_statistical_test)
+qqline(part_I_df$num_statistical_test, col = "red")
+
+# descriptive data
+median(as.numeric(part_I_df[["num_statistical_test"]]))
+min(as.numeric(part_I_df[["num_statistical_test"]]))
+max(as.numeric(part_I_df[["num_statistical_test"]]))
+
+# bootstrap
+stat_tests_bootstrap <- boot(data = part_I_df, statistic = function(data, indices) {
+  median(data$num_statistical_test[indices], na.rm = TRUE)
+}, R = 5000)
+boot.ci(stat_tests_bootstrap, conf = 0.95, type = c("perc", "bca"))
+
+# frequency of number of statistical tests believed to be conducted
+# create bins for each frequency
+brks50 <- c(0, seq(50, 1300, by = 50))
+
+labs50 <- c(
+  "1-50",
+  paste0(seq(51, 1251, by = 50), "-", seq(100, 1300, by = 50))
+)
+
+tibble(Value = part_I_df[["num_statistical_test"]]) %>%
+  mutate(Bin = cut(Value,
+                   breaks = brks50,
+                   right = TRUE,    
+                   include.lowest = TRUE,
+                   labels = labs50)) %>%
+  count(Bin, name = "Frequency", .drop = FALSE)
+
+```
+
+```{r, echo=FALSE}
+
+# plot the frequency of number of statistical tests believed to be conducted
+part_I_df %>%
+  mutate(Bin = cut(part_I_df[["num_statistical_test"]],
+                   breaks = brks50,
+                   right = TRUE,    
+                   include.lowest = TRUE,
+                   labels = labs50)) %>%
+  count(Bin, name = "Frequency", .drop = FALSE) %>%
+  ggplot(aes(x = Bin, y = Frequency)) +
+  geom_col(fill = "grey", color = "black") +
+  coord_cartesian(ylim = c(0, 125)) +
+  geom_text(aes(label = Frequency),
+            vjust = -0.3,                
+            size = 3.5,
+            fontface = "bold") +
+  labs(x = "Number of Statistical Tests Believed to be Conducted",
+       y = "Count") +
+  theme_classic(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, face = "bold"),
+        axis.text.y = element_text(face = "bold"),
+        axis.title.x = element_text(face = "bold"),
+        axis.title.y = element_text(face = "bold"))
+
+ggsave("Figures/ num_stat_tests_freq.png", 
+       dpi = 300,          # resolution 
+       width = 8, height = 6, 
+       units = "in") 
+
+```
+
+```{r}
+
+# ratio of statistical tests believed to be conducted to DVs within hypothesis statement (stat:hypo)
+stat_hyp_ratio <- part_I_df[["num_statistical_test"]] / part_I_df[["hypothesis_dvs"]]
+
+# normality - Shapiro-Wilk used due to ties
+shapiro.test(stat_hyp_ratio)
+
+# qq plot
+qqnorm(stat_hyp_ratio)
+qqline(stat_hyp_ratio, col = "red")
+
+# descriptive data
+median(stat_hyp_ratio)
+min(stat_hyp_ratio)
+max(stat_hyp_ratio)
+
+# bootstrap
+stat_hyp_ratio_bootstrap <- boot(data = stat_hyp_ratio, statistic = function(data, indices) {
+  median(data[indices], na.rm = TRUE)
+}, R = 5000)
+boot.ci(stat_hyp_ratio_bootstrap, conf = 0.95, type = c("perc", "bca"))
+
+```
+\newpage
+\phantomsection
+\label{dvs_tested}
+
+## Aim 6b: average, normalized ratio of the number of dependent variables tested within the results section to : the number of named dependent variables stated within the hypothesis statement  (var:hypo)
+```{r aim 6b}
+
+# normality - Shapiro-Wilk used due to ties
+shapiro.test(as.numeric(part_I_df[["num_dvs_tested"]]))
+
+# qq plot
+qqnorm(part_I_df$num_dvs_tested)
+qqline(part_I_df$num_dvs_tested, col = "red")
+
+# descriptive data
+median(as.numeric(part_I_df[["num_dvs_tested"]]))
+min(as.numeric(part_I_df[["num_dvs_tested"]]))
+max(as.numeric(part_I_df[["num_dvs_tested"]]))
+
+# bootstrap
+var_bootstrap <- boot(data = part_I_df, statistic = function(data, indices) {
+  median(data$num_dvs_tested[indices], na.rm = TRUE)
+}, R = 5000)
+boot.ci(var_bootstrap, conf = 0.95, type = c("perc", "bca"))
+
+# frequency of number of dvs tested
+# create bins for each frequency
+brks10 <- c(0, seq(10, 110, by = 10))
+
+# labels: 1–10, 11–20, 21-30...
+labs10 <- c(
+  "1-10",
+  paste0(seq(11, 101, by = 10), "-", seq(20, 110, by = 10))
+)
+
+tibble(Value = part_I_df[["num_dvs_tested"]]) %>%
+  mutate(Bin = cut(Value,
+                   breaks = brks10,
+                   right = TRUE,    
+                   include.lowest = TRUE,
+                   labels = labs10)) %>%
+  count(Bin, name = "Frequency", .drop = FALSE)
+
+```
+
+```{r, echo=FALSE}
+
+# plot the frequency of the number dvs tested 
+part_I_df %>%
+  mutate(Bin = cut(part_I_df[["num_dvs_tested"]],
+                   breaks = brks10,
+                   right = TRUE,    
+                   include.lowest = TRUE,
+                   labels = labs10)) %>%
+  count(Bin, name = "Frequency", .drop = FALSE) %>%
+  ggplot(aes(x = Bin, y = Frequency)) +
+  geom_col(fill = "grey", color = "black") +
+  coord_cartesian(ylim = c(0, 125)) +
+  geom_text(aes(label = Frequency),
+            vjust = -0.3,                
+            size = 3.5,
+            fontface = "bold") +
+  labs(x = "Number of Named DVs Tested Within Results Section",
+       y = "Count") +
+  theme_classic(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, face = "bold"),
+        axis.text.y = element_text(face = "bold"),
+        axis.title.x = element_text(face = "bold"),
+        axis.title.y = element_text(face = "bold"))
+
+ggsave("Figures/ num_dvs_tested_freq.png", 
+       dpi = 300,          
+       width = 8, height = 6, 
+       units = "in") 
+
+```
+
+```{r}
+
+# ratio of dvs tested within results section to dvs stated within hypothesis statement (var:hypo)
+var_hyp_ratio <- part_I_df[["num_dvs_tested"]] / part_I_df[["hypothesis_dvs"]]
+
+# normality - Shapiro-Wilk used due to ties
+shapiro.test(var_hyp_ratio)
+
+# qq plot
+qqnorm(var_hyp_ratio)
+qqline(var_hyp_ratio, col = "red")
+
+# descriptive data
+median(var_hyp_ratio)
+min(var_hyp_ratio)
+max(var_hyp_ratio)
+
+# bootstrap
+var_hyp_ratio_bootstrap <- boot(data = var_hyp_ratio, statistic = function(data, indices) {
+  median(data[indices], na.rm = TRUE)
+}, R = 5000)
+boot.ci(var_hyp_ratio_bootstrap, conf = 0.95, type = c("perc", "bca"))
+```
+\newpage
+\phantomsection
+\label{reporting_equality}
+
+## Aim 7a: “equality” (p-values, effect sizes, confidence intervals fairly reported regardless of significance) in reporting of all dependent variables within the results section regardless of significance.
+```{r aim 7a}
+
+# frequency of reporting equality
+tibble(Value = part_I_df[["reporting_equality"]]) %>%
+  count(Value, name = "Frequency") %>%
+  mutate(Percentage = round((Frequency / sum(Frequency)) * 100, 1))
+
+```
+
+## Aim 7b: reasoning why there was no “equality” in the reporting of results.
+Please see raw data for specific reasoning for each "no" reporting.
+
+\newpage
+\phantomsection
+\label{reported_outcome}
+
+## Aim 8: proportion of studies where the authors accepted or rejected the hypothesis or found mixed or unclear results on the basis of the language within the discussion.
+```{r aim 8}
+
+# add detail to "unclear" coding 
+tibble(Value = part_I_df[["reported_hypothesis_outcome"]]) %>%
+  mutate(Value = dplyr::recode(Value,
+                        "Unclear" = "Unclear (Researchers did not come to a clear binary outcome regarding their hypothesis)")) %>% 
+  # frequency of each reported outcome based on the language 
+  # used by the authors in the discussion section 
+  count(Value, name = "Frequency") %>%
+  mutate(Percentage = round((Frequency / sum(Frequency)) * 100, 1))
+
+```
+
+```{r echo=FALSE}
+
+# plot the frequency of each reported outcome based on the language used by the authors in the discussion section
+part_I_df %>%
+  count(reported_hypothesis_outcome, name = "Frequency") %>%
+  mutate(Percentage = round((Frequency / sum(Frequency)) * 100, 1)) %>%
+  ggplot(aes(x = reported_hypothesis_outcome, 
+             y = Percentage)) +
+  geom_col(fill = "grey", color = "black") +
+  coord_cartesian(ylim = c(0, 60)) +
+  geom_text(aes(label = paste0(round((Frequency / sum(Frequency)) * 100, 1), "%")),
+            vjust = -0.3,
+            size = 3.5,
+            fontface = "bold") +
+  labs(x = "Outcome of Hypothesis as Determined by BG\n Based on the Author's Language", 
+       y = "Relative Frequency (%)") +
+  theme_classic(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, face = "bold"),
+        axis.text.y = element_text(face = "bold"),
+        axis.title.x = element_text(face = "bold"),
+        axis.title.y = element_text(face = "bold")) +
+  # add detail to "unclear" coding 
+  scale_x_discrete(labels = function(x) {
+  ifelse(x == "Unclear", "Unclear\n (Researchers did not come\n to a clear binary outcome\n regarding their hypothesis)", x)
+})
+
+```
+\newpage
+\phantomsection
+\label{hypothesis_2}
+
+## Secondary Hypothesis
+
+**Pre-registered H2:** Secondly, when the original researchers find support for their hypothesis, high ratio studies will be more prevalent when compared to low ratio studies. 
+
+In this original analysis we just examined the stat:hypo ratio, after re-analysis we also examined the var:hypo ratio. 
+
+## Aim 9: if the authors Accept their hypothesis, is the stat:hypo ratio and var:hypo ratio higher than in those studies which reject their hypothesis. 
+```{r aim 9}
+
+# create new column in part_I_df with stat_hyp_ratio 
+# (although this is already calculated in excel - just a fail safe)
+part_I_df <- part_I_df %>%
+  mutate(stat_hyp_ratio = stat_hyp_ratio) %>%
+  # log transform the stat_hyp_ratio as it was not normally distributed and positively skewed
+  mutate(log_stat_hyp_ratio = log(stat_hyp_ratio)) %>%
+  
+  mutate(var_hyp_ratio = var_hyp_ratio) %>% 
+  # log transform the var_hyp_ratio as it was not normally distributed and positively skewed
+  mutate(log_var_hyp_ratio = log(var_hyp_ratio))
+
+# filter part_I_df for just accept hypothesis and reject hypothesis reported outcomes
+part_I_df_filtered <- part_I_df %>%
+  filter(reported_hypothesis_outcome %in% c("Accept Hypothesis", "Reject Hypothesis")) %>% 
+  select(reported_hypothesis_outcome, hypothesis_dvs, num_statistical_test, 
+         num_dvs_tested,
+         log_stat_hyp_ratio, log_var_hyp_ratio)
+
+# qq plot of log_stat_hyp_ratio
+qqnorm(part_I_df$log_stat_hyp_ratio)
+qqline(part_I_df$log_stat_hyp_ratio, col = "red")
+
+# independent samples t-test of log stat_hyp_ratio
+t.test(
+  log_stat_hyp_ratio ~ reported_hypothesis_outcome, 
+  data = part_I_df_filtered, 
+  alternative = "greater")
+
+# cohens d effect size of log stat_hyp_ratio
+cohen.d(log_stat_hyp_ratio ~ reported_hypothesis_outcome, data = part_I_df_filtered)
+
+# ad-hoc non-parametric brunner-munzel test
+brunnermunzel.test(log_stat_hyp_ratio ~ reported_hypothesis_outcome, 
+  data = part_I_df_filtered, 
+  alternative = "greater")
+
+# qq plot of var_hyp_ratio
+qqnorm(part_I_df$log_var_hyp_ratio)
+qqline(part_I_df$log_var_hyp_ratio, col = "red")
+
+# independent samples t-test of log var_hyp_ratio
+t.test(
+  log_var_hyp_ratio ~ reported_hypothesis_outcome, 
+  data = part_I_df_filtered, 
+  alternative = "greater")
+
+# cohens d effect size of log var_hyp_ratio
+cohen.d(log_var_hyp_ratio ~ reported_hypothesis_outcome, data = part_I_df_filtered)
+
+# sensitivity analysis
+group_sizes <- table(part_I_df_filtered$reported_hypothesis_outcome)
+n1 <- unname(group_sizes[1])
+n2 <- unname(group_sizes[2])
+
+# smallest detectable effect size
+pwr.t2n.test(
+  n1 = n1,
+  n2 = n2,
+  d = NULL,
+  power = 0.80,
+  sig.level = 0.05,
+  alternative = "greater"
+)
+
+# ad-hoc non-parametric brunner-munzel test
+brunnermunzel.test(log_var_hyp_ratio ~ reported_hypothesis_outcome, 
+  data = part_I_df_filtered, 
+  alternative = "greater")
+
+```
+```{r echo=FALSE}
+
+# plot stat_hypo_ratio of each reported outcome based on the language used by the authors in the discussion
+ggplot(part_I_df, aes(x = reported_hypothesis_outcome, y = log_stat_hyp_ratio)) +
+  geom_boxplot(fill = "grey", color = "black") +
+  labs(x ="Outcome of hypothesis as determined by BG based on the authors' language", 
+       y = "Ln(Stat : Hyp)") +
+  theme_classic(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, face = "bold"),
+        axis.text.y = element_text(face = "bold"),
+        axis.title.x = element_text(face = "bold"),
+        axis.title.y = element_text(face = "bold")) +
+  # add detail to "unclear" coding 
+  scale_x_discrete(labels = function(x) {
+  ifelse(x == "Unclear", "Unclear\n (Researchers did not come\n to a clear binary outcome\n regarding their hypothesis)", x)
+})
+
+# plot var_hypo_ratio of each reported outcome based on the language used by the authors in the discussion
+ggplot(part_I_df, aes(x = reported_hypothesis_outcome, y = log_var_hyp_ratio)) +
+  geom_boxplot(fill = "grey", color = "black") +
+  labs(x ="Outcome of hypothesis as determined by BG based on the authors' language", 
+       y = "Ln(var:hypo)") +
+  theme_classic(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, face = "bold"),
+        axis.text.y = element_text(face = "bold"),
+        axis.title.x = element_text(face = "bold"),
+        axis.title.y = element_text(face = "bold")) +
+  # add detail to "unclear" coding 
+  scale_x_discrete(labels = function(x) {
+  ifelse(x == "Unclear", "Unclear\n (Researchers did not come\n to a clear binary outcome\n regarding their hypothesis)", x)
+})
+
+```
+\newpage
+
+## Secondary Hypothesis reframing and additional analyses
+
+**Pre-registered H2:** Secondly, when the original researchers find support for their hypothesis, high ratio studies will be more prevalent when compared to low ratio studies.
+
+**Specific methodological concern with original hypothesis:** To begin, while we pre-registered to measure prevelance, we meant when the original researchers Accepted their hypothesis, their ratio will be higher compared to studies where the original authors Rejected their hypothesis - we conducted this as our original analysis. However, this original analysis treated hypothesis outcome (Accept vs. Reject) as the independent variable and the ratio as the dependent variable. This reverses the logical and temporal ordering. The research question concerns whether research practices (number of tests, DVs stated) affect outcomes, not whether outcomes affect practices. While researchers cannot change their hypothesis testing strategy based on outcomes in a confirmatory analysis, treating outcome as the predictor risks conflating differences in practices that lead to different outcomes with post-hoc explanations.
+
+**Reframed H2:** We hypothesize that higher stat:hypo and var:hypo ratios will be associated with increased rates of researchers reporting support for their hypothesis. We model whether hypothesis support (binary: 1 = Accept, 0 = Reject) is associated with research practices (number of tests, DVs). However, this reframing highlights a conceptual limitation: in properly conducted confirmatory research, the outcome should depend on the data and the stated hypothesis, not on the flexibility of the testing strategy. If we find that hypothesis support is associated with more tests or different DV specification,
+this could indicate that analytical flexibility is being exploited to find support.
+
+Given the concerns about causal ordering and the exploratory nature of this reframed question,
+these analyses should be interpreted cautiously.
+```{r}
+
+# 1 = when original authors accept their hypothesis, 0 = when original authors reject their
+# hypothesis)
+part_I_df_filtered <- part_I_df_filtered %>% 
+  mutate(reported_hypothesis_outcome = case_when(
+    reported_hypothesis_outcome == "Accept Hypothesis" ~ 1,
+    reported_hypothesis_outcome == "Reject Hypothesis" ~ 0
+  ))
+
+```
+
+```{r}
+
+# stat:hypo model predicting whether original authors report accept / reject 
+# for their hypothesis 
+h2_model_stat_hypo <- glm(reported_hypothesis_outcome ~ log(num_statistical_test) + 
+                            log(hypothesis_dvs),
+                          data = part_I_df_filtered,
+                          family = binomial(link = "logit"))
+
+summary(h2_model_stat_hypo)
+Anova(h2_model_stat_hypo)
+
+```
+## Interpretation of stat:hypo Model for H2 
+
+Neither the number of statistical tests nor the number of DVs stated within the hypothesis significantly predicts whether the original authors determined their hypothesis was supported:
+
+- **log(num_statistical_test)** coefficient = 0.23 (SE = 0.18, p = 0.21): No significant association.
+- **log(hypothesis_dvs)** coefficient = -0.20 (SE = 0.35, p = 0.56): No significant association.
+
+The Type II tests confirm neither predictor contributes significantly (log(num_statistical_test): $\chi^2$ = 1.62, p = 0.20; log(hypothesis_dvs): $\chi^2$ = 0.35, p = 0.56).
+
+## Plot stat:hypo model prediction of whether the original authors determined their hypothesis was supported
+1 = original authors accepted their hypothesis
+0 = original authors rejected their hypothesis
+```{r}
+
+# plot predictions for stat:hypo model (1 = original authors accepted their hypothesis, 
+# 0 = original authors rejected their hypothesis)
+plot_predictions(h2_model_stat_hypo, condition = c(
+  "num_statistical_test", "hypothesis_dvs"
+)) +
+  coord_cartesian(ylim = c(0, 1), expand = 0) +
+  annotate(
+    "text",
+    x = -Inf,          
+    y = Inf,
+    size = 3,
+    fontface = "italic",
+    label = "original authors Accept their hypothesis",
+    hjust = -0.05,     
+    vjust = 1.1        
+  ) + 
+  scale_color_viridis_d(option = "D", end = 1) + 
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x  = element_text(face = "bold"),
+    axis.text.y  = element_text(face = "bold"),
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold"),
+    legend.title = element_text(face = "bold"),
+    legend.text  = element_text(face = "bold")
+  ) +
+  annotate(
+    "text",
+    x = -Inf,          
+    y = -Inf,           
+    size = 3,
+    fontface = "italic",
+    label = "original authors Reject their hypothesis",
+    hjust = -0.05,     
+    vjust = -1.0,        
+  ) + 
+  ylab("Predicted Probability of original authors \nAccepting or Rejecting their hypothesis")+
+  theme(panel.grid.major = element_line(),
+        panel.grid.minor = element_line())
+
+ggsave("Figures/ h2_model_stat_hypo_accept_reject.png",
+       dpi = 300,
+       width = 8, height = 6,
+       units = "in")
+
+```
+
+```{r}
+
+# var:hypo model predicting whether original authors report accept / reject 
+# for their hypothesis 
+h2_model_var_hypo <- glm(reported_hypothesis_outcome ~ log(num_dvs_tested) + 
+                            log(hypothesis_dvs),
+                          data = part_I_df_filtered,
+                          family = binomial(link = "logit"))
+
+summary(h2_model_var_hypo)
+Anova(h2_model_var_hypo)
+
+```
+
+## Interpretation of var:hypo Model for H2 
+Similarly, neither the number of DVs tested nor the number of DVs stated within the hypothesis significantly predicts whether the original authors determined their hypothesis was supported:
+
+- **log(num_dvs_tested):** coefficient = 0.27 (SE = 0.23, p = 0.24): No significant association.
+- **log(hypothesis_dvs):** coefficient = -0.26 (SE = 0.36, p = 0.46): No significant association.
+
+Type II tests confirm neither predictor contributes significantly (log(num_dvs_tested: $\chi^2$ = 1.39, p = 0.24; log(hypothesis_dvs): $\chi^2$ = 0.55, p = 0.46)).
+
+## Plot var:hypo model prediction of whether the original authors determined their hypothesis was supported
+1 = original authors accepted their hypothesis
+0 = original authors rejected their hypothesis
+```{r}
+
+# plot predictions for var:hypo model
+# # (1 = accept hypothesis, 0 = reject hypothesis)
+plot_predictions(h2_model_var_hypo, condition = c(
+  "num_dvs_tested", "hypothesis_dvs"
+)) +
+  coord_cartesian(ylim = c(0, 1), expand = 0) +
+  annotate(
+    "text",
+    x = -Inf,          
+    y = Inf,
+    size = 3,
+    fontface = "italic",
+    label = "original authors Accept their hypothesis",
+    hjust = -0.05,     
+    vjust = 1.1        
+  ) + 
+  scale_color_viridis_d(option = "D", end = 1) + 
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x  = element_text(face = "bold"),
+    axis.text.y  = element_text(face = "bold"),
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold"),
+    legend.title = element_text(face = "bold"),
+    legend.text  = element_text(face = "bold")
+  ) +
+  annotate(
+    "text",
+    x = -Inf,          
+    y = -Inf,           
+    size = 3,
+    fontface = "italic",
+    label = "original authors Reject their hypothesis",
+    hjust = -0.05,     
+    vjust = -1.0,        
+  ) + 
+  ylab("Predicted Probability of original authors \nAccepting or Rejecting their hypothesis") +
+  theme(panel.grid.major = element_line(),
+        panel.grid.minor = element_line())
+
+
+ggsave("Figures/ h2_model_var_hypo_accept_reject.png",
+       dpi = 300,
+       width = 8, height = 6,
+       units = "in")
+```
+
+## Simple Scatterplots of original authors' reported hypothesis outcome (Accept or Reject)
+1 = original authors accepted their hypothesis
+0 = original authors rejected their hypothesis
+```{r}
+
+# number of statistical tests believed to be conducted, reported hypothesis accepted or 
+# rejected by original authors (1 = accept hypothesis, 0 = reject hypothesis)
+ggplot(part_I_df_filtered,
+       aes(x = num_statistical_test,
+           y = reported_hypothesis_outcome)) +
+  geom_point(
+    shape    = "|",
+    size     = 4,
+    alpha    = 0.5,
+    position = position_jitter(height = 0.05)
+  ) +
+  geom_smooth(
+    method      = "glm",
+    method.args = list(family = binomial),
+    se          = TRUE,
+    color       = "blue",
+    fill        = "lightblue"
+  ) +
+  coord_cartesian(ylim = c(0, 1), expand = 0) +
+  theme_minimal() +
+  labs(
+    subtitle = (function() {
+      # outcome
+      y <- part_I_df_filtered$reported_hypothesis_outcome
+
+      # same logit model 
+      fit <- glm(y ~ num_statistical_test,
+                 data   = part_I_df_filtered,
+                 family = binomial)
+
+      # predicted probabilities
+      p_hat <- predict(fit, type = "response")
+
+      # convert outcome to 0/1 for somers2()
+      y_num <- if (is.factor(y)) as.numeric(y) - 1L else y
+
+      som <- somers2(p_hat, y_num)
+
+      sprintf("Somers' Dxy = %.2f  (AUC = %.2f)",
+              som["Dxy"], som["C"])
+    })()
+  )
+
+
+# number of dvs tested, reported hypothesis accepted or rejected by original authors 
+# (1 = accept hypothesis, 0 = reject hypothesis)
+ggplot(part_I_df_filtered,
+       aes(x = num_dvs_tested,
+           y = reported_hypothesis_outcome)) +
+  geom_point(
+    shape    = "|",
+    size     = 4,
+    alpha    = 0.5,
+    position = position_jitter(height = 0.05)
+  ) +
+  geom_smooth(
+    method      = "glm",
+    method.args = list(family = binomial),
+    se          = TRUE,
+    color       = "blue",
+    fill        = "lightblue"
+  ) +
+  coord_cartesian(ylim = c(0, 1), expand = 0) +
+  theme_minimal() +
+  labs(
+    subtitle = (function() {
+      # outcome
+      y <- part_I_df_filtered$reported_hypothesis_outcome
+
+      # same logit model 
+      fit <- glm(y ~ num_dvs_tested,
+                 data   = part_I_df_filtered,
+                 family = binomial)
+
+      # predicted probabilities
+      p_hat <- predict(fit, type = "response")
+
+      # convert outcome to 0/1 for somers2()
+      y_num <- if (is.factor(y)) as.numeric(y) - 1L else y
+
+      som <- somers2(p_hat, y_num)
+
+      sprintf("Somers' Dxy = %.2f  (AUC = %.2f)",
+              som["Dxy"], som["C"])
+    })()
+  )
+
+# number of dvs stated within hypothesis, reported hypothesis accepted or rejected by original authors
+# (1 = accept hypothesis, 0 = reject hypothesis)
+ggplot(part_I_df_filtered,
+       aes(x = hypothesis_dvs,
+           y = reported_hypothesis_outcome)) +
+  geom_point(
+    shape    = "|",
+    size     = 4,
+    alpha    = 0.5,
+    position = position_jitter(height = 0.05)
+  ) +
+  geom_smooth(
+    method      = "glm",
+    method.args = list(family = binomial),
+    se          = TRUE,
+    color       = "blue",
+    fill        = "lightblue"
+  ) +
+  coord_cartesian(ylim = c(0, 1), expand = 0) +
+  theme_minimal() +
+  labs(
+    subtitle = (function() {
+      # outcome
+      y <- part_I_df_filtered$reported_hypothesis_outcome
+
+      # same logit model 
+      fit <- glm(y ~ hypothesis_dvs,
+                 data   = part_I_df_filtered,
+                 family = binomial)
+
+      # predicted probabilities
+      p_hat <- predict(fit, type = "response")
+
+      # convert outcome to 0/1 for somers2()
+      y_num <- if (is.factor(y)) as.numeric(y) - 1L else y
+
+      som <- somers2(p_hat, y_num)
+
+      sprintf("Somers' Dxy = %.2f  (AUC = %.2f)",
+              som["Dxy"], som["C"])
+    })()
+  )
+
+```
+\newpage
+
+## Further exploratory analysis of whether testing multiple dvs or conducting multiple tests leads to authors reporting a clear binary concluison (Clear [Accept Hypothesis / Reject Hypothesis] or Unclear [did not reach a binary conclusion]) based on reporting of original authors (1 = clear, 0 = Unclear). 
+
+## Simple Scatterplot
+1 = authors reached a binary conclusion (Accepted or Rejected their hypothesis)
+0 = authors did not reach a binary conculsion (this was coded as "Unclear" by BG)
+```{r}
+
+# number of statistical tests, outcome clarity by original authors (clear/unclear)
+ggplot(
+  part_I_df |>
+    # don't include mixed results
+    filter(reported_hypothesis_outcome %in%
+             c("Reject Hypothesis", "Accept Hypothesis", "Unclear")) |>
+    # numeric outcomes (1 = clear, 0 = Unclear)
+    mutate(
+      reported_hyp_outcome_clarity = ifelse(
+        reported_hypothesis_outcome %in% c("Accept Hypothesis", "Reject Hypothesis"),
+        1, 0
+      )
+    ),
+  aes(x = num_statistical_test,
+      y = reported_hyp_outcome_clarity)
+) +
+  geom_point(
+    shape    = "|",
+    size     = 4,
+    alpha    = 0.5,
+    position = position_jitter(height = 0.05)
+  ) +
+  geom_smooth(
+    method      = "glm",
+    method.args = list(family = binomial),
+    se          = TRUE,
+    color       = "blue",
+    fill        = "lightblue"
+  ) +
+  coord_cartesian(ylim = c(0, 1), expand = 0) +
+  theme_minimal() +
+  labs(
+    subtitle = (function() {
+      # don't include mixed results
+      df <- part_I_df |>
+        filter(reported_hypothesis_outcome %in%
+                 c("Reject Hypothesis", "Accept Hypothesis", "Unclear")) |>
+        mutate(
+          reported_hyp_outcome_clarity = ifelse(
+            reported_hypothesis_outcome %in% c("Accept Hypothesis", "Reject Hypothesis"),
+            1, 0
+          )
+        )
+
+      # same model as in geom_smooth
+      fit <- glm(
+        reported_hyp_outcome_clarity ~ num_statistical_test,
+        data   = df,
+        family = binomial
+      )
+
+      # predicted probabilities
+      p_hat <- predict(fit, type = "response")
+
+      # somers' Dxy and AUC
+      som <- somers2(p_hat, df$reported_hyp_outcome_clarity)
+
+      sprintf("Somers' Dxy = %.2f  (AUC = %.2f)",
+              som["Dxy"], som["C"])
+    })()
+  )
+
+
+# number of dvs tested, reported outcome clarity by original authors (clear/unclear)
+ggplot(
+  part_I_df |>
+    # don't include mixed results
+    filter(reported_hypothesis_outcome %in%
+             c("Reject Hypothesis", "Accept Hypothesis", "Unclear")) |>
+    # numeric outcomes (1 = clear, 0 = Unclear)
+    mutate(
+      reported_hyp_outcome_clarity = ifelse(
+        reported_hypothesis_outcome %in% c("Accept Hypothesis", "Reject Hypothesis"),
+        1, 0
+      )
+    ),
+  aes(x = num_dvs_tested,
+      y = reported_hyp_outcome_clarity)
+) +
+  geom_point(
+    shape    = "|",
+    size     = 4,
+    alpha    = 0.5,
+    position = position_jitter(height = 0.05)
+  ) +
+  geom_smooth(
+    method      = "glm",
+    method.args = list(family = binomial),
+    se          = TRUE,
+    color       = "blue",
+    fill        = "lightblue"
+  ) +
+  coord_cartesian(ylim = c(0, 1), expand = 0) +
+  theme_minimal() +
+  labs(
+    subtitle = (function() {
+      # don't include mixed results
+      df <- part_I_df |>
+        filter(reported_hypothesis_outcome %in%
+                 c("Reject Hypothesis", "Accept Hypothesis", "Unclear")) |>
+        mutate(
+          reported_hyp_outcome_clarity = ifelse(
+            reported_hypothesis_outcome %in% c("Accept Hypothesis", "Reject Hypothesis"),
+            1, 0
+          )
+        )
+
+      # same model as in geom_smooth
+      fit <- glm(
+        reported_hyp_outcome_clarity ~ num_dvs_tested,
+        data   = df,
+        family = binomial
+      )
+
+      # predicted probabilities
+      p_hat <- predict(fit, type = "response")
+
+      # somers' Dxy and AUC
+      som <- somers2(p_hat, df$reported_hyp_outcome_clarity)
+
+      sprintf("Somers' Dxy = %.2f  (AUC = %.2f)",
+              som["Dxy"], som["C"])
+    })()
+)
+
+# number of dvs within hypothesis, reported outcome clarity by original authors (clear/unclear)
+ggplot(
+  part_I_df |>
+    # don't include mixed results
+    filter(reported_hypothesis_outcome %in%
+             c("Reject Hypothesis", "Accept Hypothesis", "Unclear")) |>
+    # numeric outcomes (1 = clear, 0 = Unclear)
+    mutate(
+      reported_hyp_outcome_clarity = ifelse(
+        reported_hypothesis_outcome %in% c("Accept Hypothesis", "Reject Hypothesis"),
+        1, 0
+      )
+    ),
+  aes(x = hypothesis_dvs,
+      y = reported_hyp_outcome_clarity)
+) +
+  geom_point(
+    shape    = "|",
+    size     = 4,
+    alpha    = 0.5,
+    position = position_jitter(height = 0.05)
+  ) +
+  geom_smooth(
+    method      = "glm",
+    method.args = list(family = binomial),
+    se          = TRUE,
+    color       = "blue",
+    fill        = "lightblue"
+  ) +
+  coord_cartesian(ylim = c(0, 1), expand = 0) +
+  theme_minimal() +
+  labs(
+    subtitle = (function() {
+      # don't include mixed results
+      df <- part_I_df |>
+        filter(reported_hypothesis_outcome %in%
+                 c("Reject Hypothesis", "Accept Hypothesis", "Unclear")) |>
+        mutate(
+          reported_hyp_outcome_clarity = ifelse(
+            reported_hypothesis_outcome %in% c("Accept Hypothesis", "Reject Hypothesis"),
+            1, 0
+          )
+        )
+
+      # same model as in geom_smooth
+      fit <- glm(
+        reported_hyp_outcome_clarity ~ hypothesis_dvs,
+        data   = df,
+        family = binomial
+      )
+
+      # predicted probabilities
+      p_hat <- predict(fit, type = "response")
+
+      # somers' Dxy and AUC
+      som <- somers2(p_hat, df$reported_hyp_outcome_clarity)
+
+      sprintf("Somers' Dxy = %.2f  (AUC = %.2f)",
+              som["Dxy"], som["C"])
+    })()
+)
+```
+\newpage
+\phantomsection
+\label{part_ii}
+
+# Part II (the studies coded by researchers and metascientists)
+(All aims below are labelled according to their aim number in the preregistration document)
+
+```{r load part II data}
+
+# loading data
+part_II_df <- read_excel("Data/part_ii_data.xlsx", sheet = 1)
+
+```
+
+```{r rename part II columns, echo=FALSE}
+
+# rename long columns
+part_II_df <- part_II_df %>% clean_names()
+part_II_df <- part_II_df %>%
+  rename(
+    hypothesis_outcome = if_you_had_conducted_this_study_and_were_about_to_write_the_discussion_section_based_on_your_own_interpretation_of_the_methods_and_results_section_what_language_would_you_use_to_describe_the_outcome_of_the_primary_or_first_listed_hypothesis_stated_wit,
+    nhst_hypothesis_outcome = according_to_neyman_pearsons_approach_to_null_hypothesis_significance_testing_a_hypothesis_statement_should_lead_to_a_binary_outcome_accept_reject_if_we_had_to_push_you_for_an_answer_to_describe_the_outcome_of_the_authors_primary_or_first_listed,
+    study_id = enter_study_filename_study001_in_below_example,
+    pico_clarity = specifically_regarding_the_information_within_the_hypothesis_statement_how_would_well_did_the_authors_define_pico_population_is_that_group_of_persons_for_whom_the_study_intends_to_investigate_exposure_intervention_the_manipulated_or_controlled_fac,
+    dv_clarity = how_would_you_rate_the_clarity_of_the_named_dependent_variable_s_stated_within_the_primary_or_first_listed_hypothesis_statement_specifically_does_do_the_definition_s_of_the_dependent_variable_s_within_the_hypothesis_statement_itself_leave_no_ambi,
+    directionality_clarity = how_would_you_rate_the_clarity_in_the_directionality_of_effect_on_each_dependent_variable_within_the_primary_or_first_listed_hypothesis_statement,
+    metascientist_0_researcher_1 = metascientist_1_researcher_2
+  ) %>%
+  # relabel 1s and 2s of meta-scientist_0_researcher_1 to 0s and 1s
+  # 0 = meta-scientists, 1 = researcher
+  mutate(
+    metascientist_0_researcher_1 = case_when(
+      metascientist_0_researcher_1 == 1 ~ 0L,
+      metascientist_0_researcher_1 == 2 ~ 1L,
+      TRUE ~ NA_integer_
+    )
+  ) %>%
+  select(study_id, high_low_ratio, included_examining_diff, included_agreement, coder_identity, metascientist_0_researcher_1, hypothesis_outcome, nhst_hypothesis_outcome, pico_clarity, dv_clarity, directionality_clarity)
+
+```
+
+(It was noticed after part II that one study (Study130) had to be removed as it was explicitly examining an effect of no difference)
+```{r}
+
+# filter for only studies examining a difference in the hypothesis 
+# (only Study130 was removed as it was explicitly examining an effect of no difference) 
+part_II_df <- part_II_df %>%
+  filter(included_examining_diff == "Yes")
+
+```
+\newpage
+\phantomsection
+\label{descriptives}
+
+## Descriptives of coders responses to Q2 and Q3 will first be shown
+Pooled descriptives first and then the metascientists' descriptives. 
+Agreement will then be calculated - pooled first and then the metascientists.
+
+### Pooled response frequency for Q2 ("*If you had conducted this study and were about to write the discussion section,based on your own interpretation of the methods and results section, what language would you use to describe the outcome of the primary (or first listed) hypothesis stated within the introduction section?*") 
+```{r echo=FALSE}
+
+# Q2 pooled responses 
+part_II_df %>%
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  group_by(high_low_ratio,
+           hypothesis_outcome) %>%   
+  summarise(count = n(), .groups = "drop_last") %>%
+  mutate(percentage = (count / sum(count)) * 100) %>%
+  ungroup()
+
+```
+
+### Pooled response frequency for Q3 ("*According to Neyman-Pearson's approach to Null Hypothesis Significance Testing, a hypothesis statement should lead to a binary outcome (Accept / Reject). If we had to push you for an answer to describe the outcome of the author's primary (or first listed) hypothesis stated within the introduction section, which would you choose?*")
+```{r echo=FALSE}
+
+# Q3 pooled responses
+part_II_df %>%
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # drop na responses (n = 1, Study050)
+  filter(nhst_hypothesis_outcome != "NA") %>% 
+  group_by(high_low_ratio,
+           nhst_hypothesis_outcome) %>%   
+  summarise(count = n(), .groups = "drop_last") %>%
+  mutate(percentage = (count / sum(count)) * 100) %>%
+  ungroup()
+
+```
+
+### Metascientists' response frequency for Q2 ("*If you had conducted this study and were about to write the discussion section,based on your own interpretation of the methods and results section, what language would you use to describe the outcome of the primary (or first listed) hypothesis stated within the introduction section?*") 
+```{r echo=FALSE}
+
+part_II_df %>%
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # filter for just metascientists
+  filter(metascientist_0_researcher_1 == "0") %>%
+  group_by(high_low_ratio,
+           hypothesis_outcome) %>%   
+  summarise(count = n(), .groups = "drop_last") %>%
+  # rename to reduce side of labels
+  mutate(
+  hypothesis_outcome = dplyr::recode(
+    hypothesis_outcome,
+    "Mixed (the outcome of the study provides partial support for the hypothesis)" = "Mixed",
+    "Unable to determine (the outcome of the study cannot be determined at all due to fundamental flaws with the study and/or significant methodological issues and/or a failure to communicate the necessary information)" = "Unable to Determine",
+    "Unclear (the outcome of the study is ambiguous, one cannot accept, reject or partially accept the hypothesis due to the ambiguity in reporting)" = "Unclear"
+  )
+) %>%
+  mutate(percentage = (count / sum(count)) * 100) %>%
+  ungroup() %>%
+  
+  # plot
+  ggplot(aes(x = high_low_ratio,
+               y = percentage,
+               fill = hypothesis_outcome)) +
+  geom_col(position = position_dodge(width = 0.8),
+           width = 0.8,
+           color = "black") +  
+  geom_text(aes(label = paste0(round(percentage, 1), "%")),
+            position = position_dodge(width = 0.8),
+            vjust = -0.3,
+            size = 2,
+            fontface = "bold") + 
+  scale_fill_viridis_d(option = "D") +
+  labs(
+    x = "High vs. Low Ratio Studies",
+    y = "Relative Frequency (%)",
+    fill = "Q2 Hypothesis Outcome as\n determined by Meta-scientists",
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x  = element_text(face = "bold"),
+    axis.text.y  = element_text(face = "bold"),
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold"),
+    legend.title = element_text(face = "bold"),
+    legend.text  = element_text(face = "bold"),
+    legend.position = "bottom" + guides(fill = guide_legend(ncol = 2))
+  )
+
+```
+
+### Metascientists' response frequency for Q3 ("*According to Neyman-Pearson's approach to Null Hypothesis Significance Testing, a hypothesis statement should lead to a binary outcome (Accept / Reject). If we had to push you for an answer to describe the outcome of the author's primary (or first listed) hypothesis stated within the introduction section, which would you choose?*")
+```{r echo=FALSE}
+
+part_II_df %>%
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # filter for just metascientists
+  filter(metascientist_0_researcher_1 == "0") %>%
+  # drop na responses (n = 1, Study050)
+  filter(nhst_hypothesis_outcome != "NA") %>% 
+  group_by(high_low_ratio,
+           nhst_hypothesis_outcome) %>%   
+  summarise(count = n(), .groups = "drop_last") %>%
+  mutate(percentage = (count / sum(count)) * 100) %>%
+  ungroup()
+
+```
+
+\newpage
+\phantomsection
+\label{hypothesis_1}
+
+# Primary Hypothesis
+
+**Pre-registered H1:** We hypothesise that high ratio studies (more statistical tests and dependent variables) will be more prevalent than low ratio studies in research that expert SES researchers and meta-scientists deem to have an “unclear” NHST outcome. 
+
+We only analyzed the stat:hypo ratio as the studies were split on this metric, therefore we hypothesized that studies deemed by expert SES and meta-scientists and researchers to have an unclear primary hypothesis outcome will have higher stat:hypo ratios compared to studies with clear outcomes.  
+
+## Aim 10: validate the stat:hypo and var:hypo ratios as measures of deductive clarity and opportunistic reporting through examination of low and high ratio studies and their association with hypothesis outcomes as determined by blinded SES researchers and meta-scientists
+```{r aim 10}
+
+# create contingency table based on part_II_df
+tab <- part_II_df %>%
+  # filter out n = 20 studies which were coded by every coder 
+  # (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # filter for Clear (accept / reject hypothesis) and Unclear (unclear) primary
+  # or first listed hypothesis outcomes as determined by coders (i.e. Q2 in Part II of the coding)
+  # therefore keep Accept, Reject and Unclear repsonses
+  filter(hypothesis_outcome %in% 
+           c("Reject Hypothesis", "Accept Hypothesis", 
+             "Unclear (the outcome of the study is ambiguous, one cannot accept, reject or partially accept the hypothesis due to the ambiguity in reporting)")) %>%
+  mutate(outcome_clarity = ifelse(
+    hypothesis_outcome %in% 
+      c("Accept Hypothesis", "Reject Hypothesis"),
+    "Clear",
+    "Unclear"
+  )) %>%
+  with(table(high_low_ratio, outcome_clarity, metascientist_0_researcher_1))
+tab
+
+# homogeneity test
+DescTools::BreslowDayTest(tab)
+
+# test of association using mantelhaen test adjusting for metascientists vs researcher 
+mantelhaen.test(tab)
+
+# post-hoc power
+
+p1 <- c(
+  tab["High", "Clear", "0"] / sum(tab["High", , "0"]),
+  tab["High", "Clear", "1"] / sum(tab["High", , "1"])
+)
+
+p2 <- c(
+  tab["Low", "Clear", "0"] / sum(tab["Low", , "0"]),
+  tab["Low", "Clear", "1"] / sum(tab["Low", , "1"])
+)
+
+s <- c(
+  sum(tab["High", , "0"]) / sum(tab[, , "0"]),
+  sum(tab["High", , "1"]) / sum(tab[, , "1"])
+)
+
+t <- c(
+  sum(tab[, , "0"]) / sum(tab),
+  sum(tab[, , "1"]) / sum(tab)
+)
+
+thetas <- seq(0.99, 0.20, by = -0.001)
+
+get_power <- function(theta) {
+  power.cmh.test(
+    theta = theta,
+    p2 = p2,
+    N = sum(tab),
+    power = NULL,
+    s = s,
+    t = t,
+    alternative = "two.sided"
+  )$power
+}
+
+powers <- sapply(thetas, get_power)
+
+# smallest detectable OR at 80% power
+mde <- thetas[which(powers >= 0.80)[1]]
+mde
+
+plot(thetas, powers, type = "l",
+     xlab = "Common Odds Ratio (theta)",
+     ylab = "Power")
+abline(h = 0.80, lty = 2)
+abline(v = mde, lty = 2)
+```
+
+```{r echo=FALSE}
+
+# plot contingency table as a figure
+part_II_df %>%
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # filter for Clear (accept / reject hypothesis) and Unclear (unclear) primary
+  # or first listed hypothesis outcomes as determined by coders (i.e. Q2 in Part II of the coding)
+  # therefore keep Accept, Reject and Unclear repsonses
+  filter(hypothesis_outcome %in% 
+           c("Reject Hypothesis", "Accept Hypothesis", 
+             "Unclear (the outcome of the study is ambiguous, one cannot accept, reject or partially accept the hypothesis due to the ambiguity in reporting)")) %>%
+  mutate(outcome_clarity = ifelse(
+    hypothesis_outcome %in% 
+      c("Accept Hypothesis", "Reject Hypothesis"),
+    "Clear",
+    "Unclear"
+  )) %>%
+  
+  group_by(high_low_ratio, outcome_clarity) %>%
+  summarise(Frequency = n(), .groups = 'drop') %>%
+  group_by(high_low_ratio) %>%
+  mutate(Percentage = (Frequency / sum(Frequency)) * 100) %>%
+  ungroup() %>%
+  
+  ggplot(aes(x = high_low_ratio,
+             y = Percentage,
+             fill = outcome_clarity)) + 
+  geom_col(position = position_dodge(width = 0.8),
+           width = 0.8,
+           color = "black") +                        # black outlines like before
+  geom_text(aes(label = paste0(round(Percentage, 1), "%")),
+            position = position_dodge(width = 0.8),
+            vjust = -0.3,
+            size = 3.5,
+            fontface = "bold") +
+  scale_fill_manual(values = c("Clear"   = "grey70",  # neutral greys like your other plots
+                               "Unclear" = "grey40")) +
+  labs(
+    x = "High vs Low Ratio Studies",
+    y = "Relative Frequency (%)",
+    fill = "Primary or First\nListed Hypothesis\nOutcome Clarity"
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x  = element_text(face = "bold"),
+    axis.text.y  = element_text(face = "bold"),
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold"),
+    legend.title = element_text(face = "bold"),
+    legend.text  = element_text(face = "bold")
+  )
+
+ggsave("Figures/ clear_vs_unclear.png",
+       dpi = 300,
+       width = 8, height = 6,
+       units = "in")
+
+```
+\newpage
+
+## Primary Hypothesis reframing and additional analyses
+
+**Pre-registered H1:** We hypothesise that high ratio studies (more statistical tests and dependent variables) will be more prevalent than low ratio studies in research that expert SES researchers and meta-scientists deem to have an “unclear” NHST outcome. We only analyzed the stat:hypo ratio as the studies were split on this metric, therefore we hypothesized that studies deemed by expert SES and meta-scientists and researchers to have an unclear primary hypothesis outcome will have higher stat:hypo ratios compared to studies with clear outcomes. 
+
+**Reframed as**: Outcome clarity (binary: 1 = clear Accept/Reject conclusion, 0 = Unclear conclusion) will be negatively associated with the number of statistical tests conducted and with the number of DVs stated in the hypothesis.
+
+## Rationale for Model Specification 
+Rather than comparing high vs. low stat:hypo ratio groups, we model outcome clarity as a function of
+its constituent components. fixed-effects generalized logistic regression models are fit predicting whether expert coders and researchers reached a clear conclusion about the hypothesis outcome ("Accept" or "Reject") versus an unclear conclusion ("Unclear"). Responses of "Unable to Determine" or "Mixed support" from coders were not included as pre-registered. 
+
+It is important to note that while both meta-scientists and researchers coded each study, they may not have agreed on the clarity of the hypothesis (i.e. for a study a rater may have coded Accept [Clear] and one may have coded it as Unable to determine [not included in analysis] - therefore this study would only have one response in this analysis). Also, while we did not hypothesize anything regarding var:hypo ratio, we present it below. There was no hypothesis for the var:hypo model as the studies were split based on the stat:hypo ratio and therefore any inferences regarding the var:hypo model would be inaccurate. The two models examine different operationalizations of the analytical complexity:
+
+- **stat:hypo model:** Tests whether outcome clarity is associated with the number of statistical tests conducted, controlling for the number of DVs stated in the hypothesis. 
+- **var:hypo model:** Tests whether outcome clarity is associated with the number of DVs actually tested in the results, controlling for the number of DVs stated in the hypothesis.
+
+All count variables are log-transformed because they are highly right-skewed. Log transformation allows coeﬀicients to be interpreted as the change in log-odds of a clear outcome for each multiplicative increase in the predictor.
+
+### Combine part_i_df and part_ii_df on study_id to be later used in analyse of PICO, DV and Directionality clarity
+```{r} 
+
+# combine part_II_df and part_I_df and filter data
+combined_df <- inner_join(part_II_df, part_I_df, by = "study_id") %>%
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # numeric outcomes for pico, dv clarity and directionality
+  mutate(
+    pico_clarity_scale = factor((case_when(
+      stringr::str_detect(pico_clarity, "Not") ~ "0",
+      stringr::str_detect(pico_clarity, "Partially") ~ "1",
+      stringr::str_detect(pico_clarity, "Fully") ~ "2",
+      ))
+  ),
+    dv_clarity_scale = factor((case_when(
+      stringr::str_detect(dv_clarity, "No") ~ "0",
+      stringr::str_detect(dv_clarity, "Some") ~ "1",
+      stringr::str_detect(dv_clarity, "Each") ~ "2",
+      ))
+  )
+  ) %>%
+  mutate(
+    nhst_accept_reject = ifelse(
+      hypothesis_outcome == "Accept Hypothesis",1,0)) %>%
+  select(study_id, included_examining_diff, included_agreement, hypothesis_dvs, num_statistical_test, num_dvs_tested, high_low_ratio, coder_identity,  metascientist_0_researcher_1, hypothesis_outcome, nhst_hypothesis_outcome, pico_clarity, dv_clarity, directionality_clarity, pico_clarity_scale, dv_clarity_scale, nhst_accept_reject)
+
+```
+
+### Create df for additional analysis. Just clear ("Accept" / "Reject" hypothesis) and unclear ("Unclear") hypothesis outcomes included as coded by SES meta-scientists and researchers
+```{r}
+
+# clear ("Accept" / "Reject" hypothesis) and unclear ("Unclear") combined df
+clarity_combined_df <- combined_df %>%
+  # filter for Clear (accept / reject hypothesis) and Unclear (unclear) primary
+  # or first listed hypothesis outcomes as determined by coders (i.e. Q2 in Part II of the coding)
+  # therefore keep Accept, Reject and Unclear repsonses
+  filter(hypothesis_outcome %in% 
+           c("Reject Hypothesis", "Accept Hypothesis", 
+             "Unclear (the outcome of the study is ambiguous, one cannot accept, reject or partially accept the hypothesis due to the ambiguity in reporting)")) %>%
+  # numeric outcomes
+  mutate(
+    outcome_clarity = ifelse(
+    hypothesis_outcome %in% c("Accept Hypothesis", "Reject Hypothesis"),
+    1,
+    0
+  ))
+
+# for facet labeling in plot later
+clarity_combined_df$metascientist_0_researcher_1 <- factor(
+  clarity_combined_df$metascientist_0_researcher_1,
+  levels = c(0, 1),
+  labels = c("Meta-scientists", "Researchers")
+)
+
+```
+
+```{r}
+
+# stat:hypo model, log(num_statistical_test) and log (hypothesis_dvs) 
+# prediction of outcome clarity (1 = clear, 0 = unclear) as determined by meta-scientists and researchers
+model_stat_hyp_outcome_clarity <- feglm(
+  outcome_clarity ~ log(num_statistical_test) + log(hypothesis_dvs) +
+    # account for rater type
+    metascientist_0_researcher_1,
+  data = clarity_combined_df, 
+  family = binomial(link = "logit"),
+  vcov = ~study_id)
+
+summary(model_stat_hyp_outcome_clarity)
+# odds ratio 
+exp(model_stat_hyp_outcome_clarity$coefficients)
+# low ci
+exp(model_stat_hyp_outcome_clarity$coefficients - 1.96 * model_stat_hyp_outcome_clarity$se)
+# high ci
+exp(model_stat_hyp_outcome_clarity$coefficients + 1.96 * model_stat_hyp_outcome_clarity$se)
+
+# somers' dxy 
+somers2(predict(model_stat_hyp_outcome_clarity, type = "response"), 
+        (if (is.factor(clarity_combined_df$outcome_clarity)) as.numeric(clarity_combined_df$outcome_clarity) - 1L else clarity_combined_df$outcome_clarity))
+
+```
+
+## Intrepretation of stat:hypo model for H1
+The fixed-effects generalized logistic model reveals that the number of statistical tested but also the rater type have independent, significant effects on outcome clarity:
+
+- **log(num_statistical_test):** coefficient = -0.45 (SE = 0.15, p = 0.003): Each doubling of the number of statistical tests is associated with a 0.45 decrease in the log-odds of a clear outcome, holding constant the number of DVs in the hypothesis and the rater type. This translates to a 36% reduction in the odds of a clear outcome per doubling of tests (exp(-0.45) = 0.64). 
+- **log(hypothesis_dvs):** coefficient = -0.23 (SE = 0.32, p = 0.46): No significant association. The number of DVs stated in the hypothesis is not significantly associated with outcome clarity when controlling for the number of statistical tests conducted and the rater type. 
+- **rater type (meta-scientist or researcher):** coefficient = 0.80 (SE = 0.38, p = 0.04): Rater type is associated with outcome clarity when controlling for the number of statistical tests conducted and DVs stated within the hypothesis. Specifically, researchers had 2.22 times the odds of rating outcomes as clear compared to meta-scientists (exp(0.80) = 2.22).
+
+\newpage
+
+## Plot stat:hypo model predictions 
+```{r}
+
+# plot stat:hypo model 
+plot(
+  ggpredict(
+    model_stat_hyp_outcome_clarity,
+    terms = c(
+      "num_statistical_test [all]",
+      "hypothesis_dvs [1,2,3,4,5,6,7,8,9,11]",
+      "metascientist_0_researcher_1"  # facet by rater type
+    ),
+    verbose = FALSE
+  ),
+  show_ci = FALSE,
+  facet   = TRUE   # <- key: make separate panels
+) +
+  scale_color_viridis_d(option = "D", end = 1) +
+  labs(
+    title = NULL,
+    x     = "Number of Statistical Tests",
+    y     = "Predicted Probability of a Clear Outcome",
+    colour = "Hypothesis DVs"
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x   = element_text(face = "bold"),
+    axis.text.y   = element_text(face = "bold"),
+    axis.title.x  = element_text(face = "bold"),
+    axis.title.y  = element_text(face = "bold"),
+    legend.title  = element_text(face = "bold"),
+    legend.text   = element_text(face = "bold"),
+    strip.text    = element_text(face = "bold")   # facet labels
+  ) +
+  annotate(
+    "text",
+    x        = -Inf,
+    y        = Inf,
+    size     = 3,
+    fontface = "italic",
+    label    = "Clear Outcome",
+    hjust    = -0.05,
+    vjust    = 1.1
+  ) +
+  annotate(
+    "text",
+    x        = -Inf,
+    y        = -Inf,
+    size     = 3,
+    fontface = "italic",
+    label    = "Unclear Outcome",
+    hjust    = -0.05,
+    vjust    = -1.0
+  )+
+  theme(panel.grid.major = element_line(),
+        panel.grid.minor = element_line()) +
+  scale_y_continuous(
+    labels = function(x) sprintf("%.1f", x),
+    breaks = seq(0, 1, by = 0.2),
+    limits = c(0.2, 1)
+  )
+
+ggsave(
+  "Figures/h1_model_stat_hypo_outcome_clarity_by_rater.png",
+  dpi   = 300,
+  width = 8, height = 6,
+  units = "in"
+)
+
+
+```
+
+```{r}
+
+# var:hypo model, log(num_dvs_tested) and log (hypothesis_dvs) 
+# prediction of outcome clarity (1 = clear, 0 = unclear) as determined by meta-scientists and researchers
+
+model_var_hyp_outcome_clarity <- feglm(
+  outcome_clarity ~ log(num_dvs_tested) +
+    log(hypothesis_dvs) +
+    # account for rater type
+    metascientist_0_researcher_1,
+  data = clarity_combined_df, 
+  family = binomial(link = "logit"),
+  vcov = ~study_id)
+
+summary(model_var_hyp_outcome_clarity)
+# odds ratio 
+exp(model_var_hyp_outcome_clarity$coefficients)
+# low ci
+exp(model_var_hyp_outcome_clarity$coefficients - 1.96 * model_var_hyp_outcome_clarity$se)
+# high ci
+exp(model_var_hyp_outcome_clarity$coefficients + 1.96 * model_var_hyp_outcome_clarity$se)
+
+# somers' dxy 
+somers2(predict(model_var_hyp_outcome_clarity, type = "response"), 
+        (if (is.factor(clarity_combined_df$outcome_clarity)) as.numeric(clarity_combined_df$outcome_clarity) - 1L else clarity_combined_df$outcome_clarity))
+```
+
+## Intrepretation of var:hypo model
+The model reveals that only the rater type had an independent, significant effect on the outcome clarity:
+
+- **log(num_dvs_tested):** coefficient = -0.39 (SE = 0.21, p = 0.07): No significant association. The number of DVs tested is not significantly associated with outcome clarity when controlling for the number DVs within the hypothesis and the rater type. 
+- **log(hypothesis_dvs):** coefficient = -0.10 (SE = 0.30, p = 0.75): No significant association. The number of DVs stated within the hypothesis is not significantly associated with outcome clarity when controlling for the number DVs tested and the rater type. 
+- **rater type: ** coefficient = 0.74 (SE = 0.36, p = 0.04): Rater type is associated with outcome clarity when controlling for the number of DVs tested. Specifically, researchers had 2.10 times the odds of rating outcomes as clear compared to meta-scientists (exp(0.74) = 2.10).
+
+## Plot var:hypo model predictions 
+```{r}
+# plot var:hypo model
+
+plot(
+  ggpredict(
+    model_var_hyp_outcome_clarity,
+    terms = c(
+      "num_dvs_tested [all]",
+      "hypothesis_dvs [1,2,3,4,5,6,7,8,9,11]",
+      "metascientist_0_researcher_1"  # facet by rater type
+    ),
+    verbose = FALSE
+  ),
+  show_ci = FALSE,
+  facet   = TRUE   # <- key: make separate panels
+) +
+  scale_color_viridis_d(option = "D", end = 1) +
+  labs(
+    title = NULL,
+    x     = "Number of DVs Tested",
+    y     = "Predicted Probability of a Clear Outcome",
+    colour = "Hypothesis DVs"
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x   = element_text(face = "bold"),
+    axis.text.y   = element_text(face = "bold"),
+    axis.title.x  = element_text(face = "bold"),
+    axis.title.y  = element_text(face = "bold"),
+    legend.title  = element_text(face = "bold"),
+    legend.text   = element_text(face = "bold"),
+    strip.text    = element_text(face = "bold")   # facet labels
+  ) +
+  annotate(
+    "text",
+    x        = -Inf,
+    y        = Inf,
+    size     = 3,
+    fontface = "italic",
+    label    = "Clear Outcome",
+    hjust    = -0.05,
+    vjust    = 1.1
+  ) +
+  annotate(
+    "text",
+    x        = -Inf,
+    y        = -Inf,
+    size     = 3,
+    fontface = "italic",
+    label    = "Unclear Outcome",
+    hjust    = -0.05,
+    vjust    = -1.0
+  )+
+  theme(panel.grid.major = element_line(),
+        panel.grid.minor = element_line()) + 
+  scale_y_continuous(
+    labels = function(x) sprintf("%.1f", x),
+    breaks = seq(0, 1, by = 0.2),
+    limits = c(0.4, 0.9)
+  )
+
+
+
+```
+\newpage
+
+## Simple Scatterplots
+```{r}
+
+# hypothesis outcome as rated by coders (Q2 responses)
+ggplot(clarity_combined_df,
+       aes(x = num_statistical_test,
+           y = outcome_clarity)) +
+  geom_point(shape = "|", size = 4, alpha = 0.5,
+             position = position_jitter(height = 0.05)) + 
+  geom_smooth(method = "glm", method.args = list(family = binomial),
+              se = TRUE, color = "blue", fill = "lightblue") + 
+  coord_cartesian(ylim = c(0, 1), expand = 0) + # Constrain y-axis to probability range
+theme_minimal() +
+  labs(
+    subtitle = (function() {
+      # outcome
+      y <- clarity_combined_df$outcome_clarity
+
+      # same logit model 
+      fit <- glm(y ~ num_statistical_test,
+                 data   = clarity_combined_df,
+                 family = binomial)
+
+      # predicted probabilities
+      p_hat <- predict(fit, type = "response")
+
+      # convert outcome to 0/1 for somers2()
+      y_num <- if (is.factor(y)) as.numeric(y) - 1L else y
+
+      som <- somers2(p_hat, y_num)
+
+      sprintf("Somers' Dxy = %.2f  (AUC = %.2f)",
+              som["Dxy"], som["C"])
+    })()
+  )
+
+ggplot(clarity_combined_df,
+       aes(x = num_dvs_tested,
+           y = outcome_clarity)) +
+  geom_point(shape = "|", size = 4, alpha = 0.5,
+             position = position_jitter(height = 0.05)) + 
+  geom_smooth(method = "glm", method.args = list(family = binomial),
+              se = TRUE, color = "blue", fill = "lightblue") + 
+  coord_cartesian(ylim = c(0, 1), expand = 0) + # Constrain y-axis to probability range
+theme_minimal() +
+  labs(
+    subtitle = (function() {
+      # outcome
+      y <- clarity_combined_df$outcome_clarity
+
+      # same logit model 
+      fit <- glm(y ~ num_dvs_tested,
+                 data   = clarity_combined_df,
+                 family = binomial)
+
+      # predicted probabilities
+      p_hat <- predict(fit, type = "response")
+
+      # convert outcome to 0/1 for somers2()
+      y_num <- if (is.factor(y)) as.numeric(y) - 1L else y
+
+      som <- somers2(p_hat, y_num)
+
+      sprintf("Somers' Dxy = %.2f  (AUC = %.2f)",
+              som["Dxy"], som["C"])
+    })()
+  )
+
+ggplot(clarity_combined_df,
+       aes(x = hypothesis_dvs,
+           y = outcome_clarity)) +
+  geom_point(shape = "|", size = 4, alpha = 0.5,
+             position = position_jitter(height = 0.05)) + 
+  geom_smooth(method = "glm", method.args = list(family = binomial),
+              se = TRUE, color = "blue", fill = "lightblue") + 
+  coord_cartesian(ylim = c(0, 1), expand = 0) + # Constrain y-axis to probability range
+theme_minimal()  +
+  labs(
+    subtitle = (function() {
+      # outcome
+      y <- clarity_combined_df$outcome_clarity
+
+      # same logit model 
+      fit <- glm(y ~ hypothesis_dvs,
+                 data   = clarity_combined_df,
+                 family = binomial)
+
+      # predicted probabilities
+      p_hat <- predict(fit, type = "response")
+
+      # convert outcome to 0/1 for somers2()
+      y_num <- if (is.factor(y)) as.numeric(y) - 1L else y
+
+      som <- somers2(p_hat, y_num)
+
+      sprintf("Somers' Dxy = %.2f  (AUC = %.2f)",
+              som["Dxy"], som["C"])
+    })()
+  )
+
+# nhst outcomes as rated by coders (Q3 responses)
+ggplot(combined_df,
+       aes(x = num_statistical_test,
+           y = nhst_accept_reject)) +
+  geom_point(shape = "|", size = 4, alpha = 0.5,
+             position = position_jitter(height = 0.05)) + 
+  geom_smooth(method = "glm", method.args = list(family = binomial),
+              se = TRUE, color = "blue", fill = "lightblue") + 
+  coord_cartesian(ylim = c(0, 1), expand = 0) + # Constrain y-axis to probability range
+theme_minimal()  +
+  labs(
+    subtitle = (function() {
+      # outcome
+      y <- combined_df$nhst_accept_reject
+
+      # same logit model 
+      fit <- glm(y ~ num_statistical_test,
+                 data   = combined_df,
+                 family = binomial)
+
+      # predicted probabilities
+      p_hat <- predict(fit, type = "response")
+
+      # convert outcome to 0/1 for somers2()
+      y_num <- if (is.factor(y)) as.numeric(y) - 1L else y
+
+      som <- somers2(p_hat, y_num)
+
+      sprintf("Somers' Dxy = %.2f  (AUC = %.2f)",
+              som["Dxy"], som["C"])
+    })()
+  )
+
+ggplot(combined_df,
+       aes(x = num_dvs_tested,
+           y = nhst_accept_reject)) +
+  geom_point(shape = "|", size = 4, alpha = 0.5,
+             position = position_jitter(height = 0.05)) + 
+  geom_smooth(method = "glm", method.args = list(family = binomial),
+              se = TRUE, color = "blue", fill = "lightblue") + 
+  coord_cartesian(ylim = c(0, 1), expand = 0) + # Constrain y-axis to probability range
+theme_minimal()  +
+  labs(
+    subtitle = (function() {
+      # outcome
+      y <- combined_df$nhst_accept_reject
+
+      # same logit model 
+      fit <- glm(y ~ num_dvs_tested,
+                 data   = combined_df,
+                 family = binomial)
+
+      # predicted probabilities
+      p_hat <- predict(fit, type = "response")
+
+      # convert outcome to 0/1 for somers2()
+      y_num <- if (is.factor(y)) as.numeric(y) - 1L else y
+
+      som <- somers2(p_hat, y_num)
+
+      sprintf("Somers' Dxy = %.2f  (AUC = %.2f)",
+              som["Dxy"], som["C"])
+    })()
+  )
+
+ggplot(combined_df,
+       aes(x = hypothesis_dvs,
+           y = nhst_accept_reject)) +
+  geom_point(shape = "|", size = 4, alpha = 0.5,
+             position = position_jitter(height = 0.05)) + 
+  geom_smooth(method = "glm", method.args = list(family = binomial),
+              se = TRUE, color = "blue", fill = "lightblue") + 
+  coord_cartesian(ylim = c(0, 1), expand = 0) + # Constrain y-axis to probability range
+theme_minimal()  +
+  labs(
+    subtitle = (function() {
+      # outcome
+      y <- combined_df$nhst_accept_reject
+
+      # same logit model 
+      fit <- glm(y ~ hypothesis_dvs,
+                 data   = combined_df,
+                 family = binomial)
+
+      # predicted probabilities
+      p_hat <- predict(fit, type = "response")
+
+      # convert outcome to 0/1 for somers2()
+      y_num <- if (is.factor(y)) as.numeric(y) - 1L else y
+
+      som <- somers2(p_hat, y_num)
+
+      sprintf("Somers' Dxy = %.2f  (AUC = %.2f)",
+              som["Dxy"], som["C"])
+    })()
+  )
+
+```
+
+\newpage
+\phantomsection
+\label{ms_vs_res}
+
+## Aim 11: understand how SES researchers interpret the outcome of low ratio and high ratio studies compared to SES meta-scientists.
+(The calculation of agreement between SES researchers and metascientists for high and low ratio studies, as one pair (of SES researcher and metascientist) coded each study)
+
+### Agreement between SES researchers and Metascientists for Q2 ("*If you had conducted this study and were about to write the discussion section,based on your own interpretation of the methods and results section, what language would you use to describe the outcome of the primary (or first listed) hypothesis stated within the introduction section?*") 
+```{r aim 11}
+
+# function to compute cohen's kappa
+compute_cohens_kappa <- function(df, var){
+  df_wide <- df %>%
+    select(study_id, metascientist_0_researcher_1, {{ var }}) %>%
+    pivot_wider(
+      names_from  = metascientist_0_researcher_1,
+      values_from = {{ var }}
+    )
+  kappa2(df_wide[, -1])
+}
+
+# high ratio study agreement for Q2
+part_II_df %>%
+  # filter out n = 20 studies which were coded by every coder 
+  # (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # high ratio studies
+  filter(`high_low_ratio` == "High") %>%
+  
+  # combine unclear and unable to determine as in some cases coders 
+  # said it was hard to distinguish between the two, as some studies were both
+  mutate(
+  hypothesis_outcome_combined = case_when(
+    hypothesis_outcome %in% c("Unable to determine (the outcome of the study cannot be determined at all due to fundamental flaws with the study and/or significant methodological issues and/or a failure to communicate the necessary information)", "Unclear (the outcome of the study is ambiguous, one cannot accept, reject or partially accept the hypothesis due to the ambiguity in reporting)") ~ "Unclear / Unable to determine",
+    TRUE ~ hypothesis_outcome
+  )
+) %>%
+  
+  # compute cohen's kappa
+  compute_cohens_kappa(hypothesis_outcome_combined)
+
+# low ratio study agreement for Q2
+part_II_df %>%
+  # filter out n = 20 studies which were coded by every coder 
+  # (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  
+  # combine unclear and unable to determine as in some cases coders 
+  # said it was hard to distinguish between the two, as some studies were both
+  mutate(
+  hypothesis_outcome_combined = case_when(
+    hypothesis_outcome %in% c("Unable to determine (the outcome of the study cannot be determined at all due to fundamental flaws with the study and/or significant methodological issues and/or a failure to communicate the necessary information)", "Unclear (the outcome of the study is ambiguous, one cannot accept, reject or partially accept the hypothesis due to the ambiguity in reporting)") ~ "Unclear / Unable to determine",
+    TRUE ~ hypothesis_outcome
+  )
+) %>%
+  # low ratio studies
+  filter(`high_low_ratio` == "Low") %>%
+  # compute cohen's kappa
+  compute_cohens_kappa(hypothesis_outcome_combined)
+
+```
+### Agreement between SES researchers and Metascientists for Q3 ("*According to Neyman-Pearson's approach to Null Hypothesis Significance Testing, a hypothesis statement should lead to a binary outcome (Accept / Reject). If we had to push you for an answer to describe the outcome of the author's primary (or first listed) hypothesis stated within the introduction section, which would you choose?*")
+```{r}
+
+# high ratio study agreement for Q3
+part_II_df %>%
+  # filter out n = 20 studies which were coded by every coder 
+  # (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # high ratio studies
+  filter(`high_low_ratio` == "High") %>%
+  # remove the 1 NA response
+  filter(nhst_hypothesis_outcome != "NA") %>% 
+  
+  # compute cohen's kappa
+  compute_cohens_kappa(nhst_hypothesis_outcome)
+
+# low ratio study agreement for Q3
+part_II_df %>%
+  # filter out n = 20 studies which were coded by every coder 
+  # (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # low ratio studies
+  filter(`high_low_ratio` == "Low") %>%
+
+  # compute cohen's kappa
+  compute_cohens_kappa(nhst_hypothesis_outcome)
+```
+\newpage
+\phantomsection
+\label{PICO_Clarity}
+
+## Aim 12i: describe the clarity of hypothesis statements regarding: PICO (Population, Intervention, Comparison, Outcome)
+(We will first show the responses of the researchers, then of the metascientists)
+
+### Researchers:
+```{r echo=FALSE}
+
+# researchers 
+part_II_df %>%
+  # frequency of pico descriptions 
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # filter for just researchers
+  filter(metascientist_0_researcher_1 == "1") %>%
+  # count based on high or low ratio grouping
+  count(Group = high_low_ratio, Description = pico_clarity, name = "Frequency") %>%
+  group_by(Group) %>%
+  mutate(RelFreq = Frequency / sum(Frequency) * 100) %>%
+  ungroup() 
+  
+```
+### Metascientists:
+```{r echo=FALSE}
+
+# researchers 
+part_II_df %>%
+  # frequency of pico descriptions 
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # filter for just metascientists
+  filter(metascientist_0_researcher_1 == "0") %>%
+  # count based on high or low ratio grouping
+  count(Group = high_low_ratio, Description = pico_clarity, name = "Frequency") %>%
+  group_by(Group) %>%
+  mutate(RelFreq = Frequency / sum(Frequency) * 100) %>%
+  ungroup() 
+  
+```
+
+```{r echo=FALSE}
+
+# plot the frequency of pico descriptions for metascientists
+part_II_df %>%
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # filter for just meta-scientists
+  filter(metascientist_0_researcher_1 == "0") %>%
+  count(Ratio_Group = high_low_ratio, Description = pico_clarity, name = "Frequency") %>%
+  group_by(Ratio_Group) %>%
+  mutate(RelFreq = Frequency / sum(Frequency) * 100) %>%
+  ungroup()%>%
+  # reorder 
+  mutate(Description = factor(
+  Description,
+  levels = c(
+    "Fully Defined",
+    "Partially Defined",
+    "Not Defined Clearly"
+  )
+)) %>%
+  ggplot(aes(x = Description, y = RelFreq, fill = Ratio_Group)) +
+  geom_col(position = "dodge", color = "black") +
+  coord_cartesian(ylim = c(0, 80)) +
+  geom_text(aes(label = paste0(round(RelFreq, 1), "%")),
+            position = position_dodge(width = 0.9),
+            vjust = -0.3,
+            size = 3.5,
+            fontface = "bold") +
+  scale_fill_viridis_d(option = "D") +
+  labs(x = "PICO Clarity \nas Determined by Metascientists", y = "Relative Frequency (%)") +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x  = element_text(face = "bold"),
+    axis.text.y  = element_text(face = "bold"),
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold")
+  )
+
+```
+
+\newpage
+
+## Exploratory analysis of PICO Clarity
+This exploratory analysis examines whether the clarity of PICO definitions in the hypothesis
+(as rated by SES meta-scientists and researchers on a 3-point ordinal scale) is associated with the number of statistical tests and DVs tested. 
+
+```{r}
+
+# model pico clarity
+
+model_pico_clarity <- clmm(
+  pico_clarity_scale ~ log(num_statistical_test) + log(num_dvs_tested) +
+    metascientist_0_researcher_1 +
+    (1 | study_id),         # random intercept per study
+  link = "probit",
+  data = combined_df
+)
+
+summary(model_pico_clarity)
+
+```
+
+
+```{r}
+
+# plot predictions
+ggpredict(
+  model_pico_clarity,
+  terms = c(
+    "num_statistical_test [all]",
+    "num_dvs_tested [1,5,12,26,105]"
+  ),
+  verbose = FALSE
+) |>
+  as.data.frame() |>
+  mutate(
+    response.level = factor(
+      response.level,
+      levels = c("1", "2", "3"), 
+      labels = c(
+        "PICO not defined",
+        "PICO partially defined",
+        "PICO clearly defined"
+      )
+    )
+  ) |>
+  ggplot(aes(x = x, y = predicted, colour = group, group = group)) +
+  geom_line() +
+  facet_wrap(~ response.level) +
+  scale_color_viridis_d(option = "D", end = 1) + 
+  labs(
+    x = "Number of Statistical Tests",
+    y = "Predicted Probability",
+    colour = "Number of\nDVs Tested"
+  ) + 
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x  = element_text(face = "bold"),
+    axis.text.y  = element_text(face = "bold"),
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold")) +
+  theme(panel.grid.major = element_line(),
+        panel.grid.minor = element_line())
+
+
+ggsave("Figures/ model_pico_clarity.png", 
+       dpi = 300,          
+       width = 8, height = 6, 
+       units = "in")  
+
+```
+## Intrepretation of model_pico_clarity 
+The cumulative link (probit) mixed model showed the number of statistical tests was negatively associated with PICO clarity (coefficient = -0.17, SE = 0.08, p = 0.04), indicating that articles reporting more statistical tests tended to have less clearly defined PICO elements. The number of DVs tested was not associated with PICO clarity (coefficient = 0.02, SE = 0.13, p = 0.87). Rater type (meta-scientists / researcher) was positively associated with PICO clarity (coefficient = 0.64, SE = 0.18, p = 0.0003), researchers appear to have coded higher PICO clarity compared to meta-scientists. Figure above displays the model-based predicted probabilities of each level of PICO clarity as a function of the number of statistical tests, conditional on different numbers of DVs tested. 
+
+\newpage
+
+```{r}
+
+# simple boxplots
+# num_statistical_test
+ggplot(combined_df, 
+       aes(x = num_statistical_test, 
+           y = pico_clarity)) +
+  geom_boxplot() + 
+  geom_jitter(width = 0.1, height = 0.1, alpha = 0.5) +
+  scale_x_continuous(transform = "log",
+                     breaks = c(5, 50, 400))
+
+# num_dvs_tested
+ggplot(combined_df, 
+       aes(x = num_dvs_tested, 
+           y = pico_clarity)) +
+  geom_boxplot() + 
+  geom_jitter(width = 0.1, height = 0.1, alpha = 0.5) +
+  scale_x_continuous(transform = "log",
+                     breaks = c(1, 5, 25, 100))
+
+```
+\newpage
+\phantomsection
+\label{DV_Clarity}
+
+## Aim 12ii: describe the clarity of hypothesis statements regarding: Named Dependent variable(s)
+(We will first show the responses of the researchers, then of the metascientists)
+
+### Researchers:
+```{r echo=FALSE}
+
+part_II_df %>%
+  # frequency of dv clarity descriptions 
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # filter for just researchers
+  filter(metascientist_0_researcher_1 == "1") %>%
+  # count based on high or low ratio grouping
+  count(Group = high_low_ratio, Description = dv_clarity, name = "Frequency") %>%
+  group_by(Group) %>%
+  mutate(RelFreq = Frequency / sum(Frequency) * 100) %>%
+  ungroup() 
+
+```
+
+### Metascientists:
+```{r echo=FALSE}
+
+part_II_df %>%
+  # frequency of dv clarity descriptions 
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # filter for just metascientists
+  filter(metascientist_0_researcher_1 == "0") %>%
+  # count based on high or low ratio grouping
+  count(Group = high_low_ratio, Description = dv_clarity, name = "Frequency") %>%
+  group_by(Group) %>%
+  mutate(RelFreq = Frequency / sum(Frequency) * 100) %>%
+  ungroup() 
+
+```
+
+```{r echo=FALSE}
+
+# plot the frequency of dv clarity descriptions for metascientists
+part_II_df %>%
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # filter for just meta-scientists
+  filter(metascientist_0_researcher_1 == "0") %>%
+  count(Ratio_Group = high_low_ratio, Description = dv_clarity,name = "Frequency") %>%
+  group_by(Ratio_Group) %>%
+  mutate(RelFreq = Frequency / sum(Frequency) * 100) %>%
+  ungroup()%>%
+  # reorder 
+  mutate(Description = factor(
+  Description,
+  levels = c(
+    "Each dependent variable is clearly defined, there is no ambiguity",
+    "Some dependent variables are clearly defined",
+    "No concept of any named dependent variable"
+  )
+)) %>%
+  ggplot(aes(x = Description, y = RelFreq, fill = Ratio_Group)) +
+  geom_col(position = "dodge", color = "black") +
+  coord_cartesian(ylim = c(0, 50)) +
+  geom_text(aes(label = paste0(round(RelFreq, 1), "%")),
+            position = position_dodge(width = 0.9),
+            vjust = -0.3,
+            size = 3.5,
+            fontface = "bold") +
+  labs(x = "Clarity of Primary or First Listed Hypothesis DV(s)\nas Determined by Metascientists", y = "Relative Frequency (%)") +
+  scale_fill_viridis_d(option = "D") +
+  theme_classic(base_size = 12) +
+  theme(axis.text.x = element_text(hjust = 0.5, face = "bold", size = 8),
+        axis.text.y = element_text(face = "bold"),
+        axis.title.x = element_text(face = "bold"),
+        axis.title.y = element_text(face = "bold")) +
+  # add detail to "unclear" coding 
+  scale_x_discrete(labels = function(x) {
+  ifelse(x == "Each dependent variable is clearly defined, there is no ambiguity", "Each DV is clearly defined\n there is no ambiguity",
+        ifelse(x == "No concept of any named dependent variable", "No concept of any named DV", 
+               ifelse(x == "Some dependent variables are clearly defined", "Some DVs are clearly defined",
+                      x)))
+})
+
+ggsave("Figures/ ms_hypothesis_dv_clarity.png", 
+       dpi = 300,          
+       width = 8, height = 6, 
+       units = "in")  
+
+```
+\newpage
+
+## Exploratory analysis of DV Clarity
+This exploratory analysis examines whether the clarity of DV definitions in the hypothesis
+(as rated by SES meta-scientists and researchers on a 3-point ordinal scale) is associated with the number of statistical tests and DVs tested. 
+
+```{r}
+
+# model dv clarity
+model_dv_clarity <- clmm(
+  dv_clarity_scale ~ log(num_statistical_test) + log(num_dvs_tested) +
+    metascientist_0_researcher_1 +
+    (1 | study_id),         # random intercept per study
+  link = "probit",
+  data = combined_df
+)
+
+summary(model_dv_clarity)
+
+```
+
+```{r}
+
+# plot predictions
+ggpredict(
+  model_dv_clarity,
+  terms = c(
+    "num_statistical_test [all]",
+    "num_dvs_tested [1,5,12,26,105]"
+  ),
+  verbose = FALSE
+) |>
+  as.data.frame() |>
+  mutate(
+    response.level = factor(
+      response.level,
+      levels = c("1", "2", "3"), 
+      labels = c(
+        "No DVs clearly defined",
+        "Some DVs clearly defined",
+        "All DVs clearly defined"
+      )
+    )
+  ) |>
+  ggplot(aes(x = x, y = predicted, colour = group, group = group)) +
+  geom_line() +
+  facet_wrap(~ response.level) +
+  scale_color_viridis_d(option = "D", end = 1) + 
+  labs(
+    x = "Number of Statistical Tests",
+    y = "Predicted Probability",
+    colour = "Number of\nDVs Tested"
+  ) + 
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.x  = element_text(face = "bold"),
+    axis.text.y  = element_text(face = "bold"),
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold")) +
+  theme(panel.grid.major = element_line(),
+        panel.grid.minor = element_line())
+
+
+ggsave("Figures/ model_dv_clarity.png", 
+       dpi = 300,          
+       width = 8, height = 6, 
+       units = "in") 
+    
+
+```
+
+## Intrepretation of model_dv_clarity 
+The cumulative link (probit) mixed model showed more statistical tests are strongly associated with less clearly defined DVs (coefficient = -0.27, SE = 0.10, p = 0.01), with each doubling of tests shifting the distribution toward lower clarity categories. The number of DVs tested was not associated with PICO clarity (coefficient = -0.05, SE = 0.15, p = 0.73) nor was rater type (coefficient = 0.15, SE = 0.16, p = 0.34). Figure 10 displays the model-based predicted probabilities of each level of DV clarity as a function of the number of statistical tests, conditional on different numbers of DVs tested. This pattern suggests that conducting many statistical tests is associated with having poorly operationalized DVs in the hypothesis, but testing many different DVs is not. This aligns with the interpretation that repeatedly testing the same constructs in multiple ways (which inflates test counts without increasing DV diversity) is characteristic of vague hypothesis formulation.
+
+\newpage
+
+```{r}
+
+# simple boxplots
+# num_statistical_test
+ggplot(combined_df, 
+       aes(x = num_statistical_test, 
+           y = dv_clarity_scale)) +
+  geom_boxplot() + 
+  geom_jitter(width = 0.1, height = 0.1, alpha = 0.5) +
+  scale_x_continuous(transform = "log",
+                     breaks = c(5, 50, 400))
+
+# num_dvs_tested
+ggplot(combined_df, 
+       aes(x = num_dvs_tested, 
+           y = dv_clarity_scale)) +
+  geom_boxplot() + 
+  geom_jitter(width = 0.1, height = 0.1, alpha = 0.5) +
+  scale_x_continuous(transform = "log",
+                     breaks = c(1, 5, 25, 100))
+
+```
+
+\newpage
+\phantomsection
+\label{Dir_Clarity}
+
+## Aim 12iii: describe the clarity of hypothesis statements regarding: Directionality of expected effect(s)
+(We will first show the responses of the researchers, then of the metascientists)
+
+### Researchers:
+```{r echo=FALSE}
+
+part_II_df %>%
+  # frequency of directional clarity descriptions 
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # filter for just researchers
+  filter(metascientist_0_researcher_1 == "1") %>%
+  # count based on high or low ratio grouping
+  count(Group = high_low_ratio, Description = directionality_clarity, name = "Frequency") %>%
+  group_by(Group) %>%
+  mutate(RelFreq = Frequency / sum(Frequency) * 100) %>%
+  ungroup() 
+
+```
+### Metascientists:
+```{r echo=FALSE}
+
+part_II_df %>%
+  # frequency of directional clarity descriptions 
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # filter for just metascientists
+  filter(metascientist_0_researcher_1 == "0") %>%
+  # count based on high or low ratio grouping
+  count(Group = high_low_ratio, Description = directionality_clarity, name = "Frequency") %>%
+  group_by(Group) %>%
+  mutate(RelFreq = Frequency / sum(Frequency) * 100) %>%
+  ungroup() 
+
+```
+
+```{r echo=FALSE}
+
+# plot the frequency of directional clarity descriptions for metascientists
+part_II_df %>%
+  # filter out n = 20 studies which were coded by every coder (i.e. 8 times and did not want repeat occurrences)
+  filter(included_agreement == "No") %>%
+  # filter for just meta-scientists
+  filter(metascientist_0_researcher_1 == "0") %>%
+  count(Ratio_Group = high_low_ratio, Description = directionality_clarity, name = "Frequency") %>%
+  group_by(Ratio_Group) %>%
+  mutate(RelFreq = Frequency / sum(Frequency) * 100) %>%
+  ungroup()%>%
+  ggplot(aes(x = Description, y = RelFreq, fill = Ratio_Group)) +
+  geom_col(position = "dodge", color = "black") +
+  coord_cartesian(ylim = c(0, 80)) +
+  geom_text(aes(label = paste0(round(RelFreq, 1), "%")),
+            position = position_dodge(width = 0.9),
+            vjust = -0.3,
+            size = 3.5,
+            fontface = "bold") +
+  labs(x = "Directional Clarity of each DV(s)\nwithin Primary or First Listed Hypothesis\nas Determined by Metascientists", y = "Relative Frequency (%)") +
+  theme_classic(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, face = "bold", size = 6),
+        axis.text.y = element_text(face = "bold"),
+        axis.title.x = element_text(face = "bold"),
+        axis.title.y = element_text(face = "bold")) +
+  # add detail to "unclear" coding 
+  scale_x_discrete(labels = function(x) {
+  ifelse(x == "Clear directionality for every dependent variable", "Clear directionality for every DV",
+        ifelse(x == "Clear directionality for some dependent variables", "	Clear directionality for some DVs", 
+               ifelse(x == "No clear directionality for any dependent variable", "No clear directionality for any DV",
+                      x)))
+})
+
+```
+
+
+\newpage
+\phantomsection
+\label{part_i_agree}
+
+## Part I - Interrater Agreement 
+(The interrater agreement between BG, JW and JM (n = 20 studies) for Part I of the coding protocol)
+```{r part i interrater agreement, echo=FALSE}
+
+# rename long columns
+part_I_agreement_df <- part_I_agreement_df %>% clean_names()
+part_I_agreement_df <- part_I_agreement_df %>%
+  rename(
+    hypothesis_dvs = what_is_the_number_of_dependent_variables_stated_within_all_hypotheses_dependent_variables_are_defined_as_the_values_of_which_are_influenced_by_other_variables_and_can_be_listed_as_a_specific_variable_an_umbrella_term_or_a_grouping_of_dependent_factors,
+    hypothesis_direction = is_there_specific_reference_to_the_direction_of_effect_expected_for_all_variables_within_the_hypothesis_or_hypotheses_specifically_indicating_no_effect_is_also_included_here,
+    power_analysis = is_an_a_priori_power_analysis_statement_present_i_e_any_statement_in_the_paper_that_attempts_to_justify_the_sample_size_smallest_effect_size_of_interest_or_intended_statistical_power_prior_to_data_collection,
+    power_analysis_dvs = only_considering_dependent_variables_which_are_listed_in_the_hypothesis_how_many_variables_is_the_study_powered_for_i_e_how_many_individual_effects_are_considered_when_considering_the_intended_sample_size_or_power_of_the_study_answer_0_if_the_study,
+    hypothesis_dvs_same_as_results_dvs = is_the_terminology_used_to_reference_all_the_dependent_variables_in_the_hypothesis_statement_identical_to_the_terminology_in_the_results_section_for_example_if_the_authors_use_an_umbrella_term_jump_performance_in_the_hypothesis_but_test_specific_va,
+    num_statistical_tests = on_the_basis_of_reported_p_values_reference_to_significance_and_reports_in_tables_and_figures_how_many_statistical_tests_do_you_believe_the_authors_conducted_a_statistical_test_is_defined_as_any_statistical_result_in_which_a_p_value_will_be_calculate,
+    num_dvs_tested = what_is_the_number_of_unique_named_dependent_variables_tested_within_the_results_section_for_example_if_an_author_aimed_to_measure_peak_power_but_measured_it_at_2_and_5_minutes_during_a_time_trial_this_would_count_as_2_unique_named_dependent_variable,
+    reporting_equality = are_all_tests_reported_equally_regardless_of_significance_in_the_results_section_this_does_not_account_for_the_quality_in_reporting_practices_just_for_equality_of_reporting_within_the_results_section_of_this_paper_for_example_if_a_study_states_the_p,
+    reported_hypothesis_outcome = only_on_the_basis_of_the_language_used_in_the_discussion_do_the_authors_accept_or_reject_their_primary_or_first_listed_hypothesis
+  )
+
+```
+
+```{r}
+
+# function to compute single-rating, absolute-agreement, 2-way random-effects ICC model
+compute_icc_2_1 <- function(df, var) {
+  
+  df_wide <- df %>%
+    select(study_id, `name`, {{ var }}) %>%
+    pivot_wider(
+      names_from  = `name`,
+      values_from = {{ var }}
+    )
+  
+  # get only coder columns
+  rating_cols <- setdiff(names(df_wide), "study_id")
+  
+  # drop studies with missing ratings for any coder
+  df_wide <- df_wide %>%
+    drop_na(all_of(rating_cols))
+  
+  if (nrow(df_wide) < 2) {
+    stop("Need at least 2 subjects with complete ratings to compute ICC.")
+  }
+  
+  ratings <- as.matrix(df_wide[, rating_cols, drop = FALSE])
+  
+  # ICC(2,1): single rating, absolute agreement, 2-way random
+  irr::icc(
+    ratings,
+    model = "twoway",
+    type  = "agreement",
+    unit  = "single"
+  )
+}
+
+# function to compute fleiss kappa
+compute_fleiss_kappa <- function(df, col, var) {
+
+  df_wide <- df %>%
+    dplyr::select(study_id, {{ col }}, {{ var }}) %>%
+    dplyr::filter({{ var }} != "NA") %>%  
+    tidyr::pivot_wider(
+      names_from  = {{ col }},
+      values_from = {{ var }}
+    )
+
+  irr::kappam.fleiss(df_wide[, -1])
+}
+
+# interrater agreement for each variable coded
+# number of dvs within hypothesis statement
+compute_icc_2_1(part_I_agreement_df, hypothesis_dvs)
+
+# hypothesis direction
+compute_fleiss_kappa(part_I_agreement_df, name, hypothesis_direction)
+
+# sample size estimation
+compute_fleiss_kappa(part_I_agreement_df, name, power_analysis)
+
+# power analysis dvs
+compute_icc_2_1(part_I_agreement_df, power_analysis_dvs)
+
+# hypothesis dvs same as results dvs
+compute_fleiss_kappa(part_I_agreement_df, name, hypothesis_dvs_same_as_results_dvs)
+
+# number of statistical testes believed to be conducted
+compute_icc_2_1(part_I_agreement_df, num_statistical_tests)
+
+# number of dvs tested within results section
+compute_icc_2_1(part_I_agreement_df, num_dvs_tested)
+
+# reporting equality
+compute_fleiss_kappa(part_I_agreement_df, name, reporting_equality)
+
+# reported hypothesis outcome
+compute_fleiss_kappa(part_I_agreement_df, name, reported_hypothesis_outcome)
+
+```
+\newpage
+\phantomsection
+\label{part_ii_agree}
+
+## Part II - Interrater Agreement
+(The interrater agreement between 8 coders (n = 20 studies) for Part II of the coding protocol)
+
+```{r}
+
+# filter part_II_df for soley agreement studies
+part_II_agreement_df <- part_II_df %>%
+  filter(`included_agreement` == "Yes")
+
+```
+
+## Pooled Agreement
+
+### Q2 ("*If you had conducted this study and were about to write the discussion section,based on your own interpretation of the methods and results section, what language would you use to describe the outcome of the primary (or first listed) hypothesis stated within the introduction section?*") 
+(19 raters due to Study014 not being coded by one coder)
+```{r}
+
+compute_fleiss_kappa(part_II_agreement_df, coder_identity, hypothesis_outcome)
+
+```
+### Q3 ("*According to Neyman-Pearson's approach to Null Hypothesis Significance Testing, a hypothesis statement should lead to a binary outcome (Accept / Reject). If we had to push you for an answer to describe the outcome of the author's primary (or first listed) hypothesis stated within the introduction section, which would you choose?*")
+(18 raters due to Study050 being coded as NA and due to Study014 not being coded by one coder)
+```{r}
+
+compute_fleiss_kappa(part_II_agreement_df, coder_identity, nhst_hypothesis_outcome)
+
+```
+
+### Q4: PICO Clarity
+(19 raters due to Study014 not being coded by one coder)
+```{r}
+
+compute_fleiss_kappa(part_II_agreement_df, coder_identity, pico_clarity)
+
+```
+### Q5: DV(s) Clarity
+(19 raters due to Study014 not being coded by one coder)
+```{r}
+
+compute_fleiss_kappa(part_II_agreement_df, coder_identity, dv_clarity)
+
+```
+
+### Q6: Directional Clarity
+(19 raters due to Study014 not being coded by one coder)
+```{r}
+
+compute_fleiss_kappa(part_II_agreement_df, coder_identity, directionality_clarity)
+
+```
+\newpage
+
+## Metascientist Agreement
+
+### Q2 ("*If you had conducted this study and were about to write the discussion section,based on your own interpretation of the methods and results section, what language would you use to describe the outcome of the primary (or first listed) hypothesis stated within the introduction section?*") 
+```{r}
+
+part_II_agreement_df %>%
+  filter(metascientist_0_researcher_1 == "0") %>%
+  compute_fleiss_kappa(coder_identity, hypothesis_outcome)
+
+```
+
+### Q3 ("*According to Neyman-Pearson's approach to Null Hypothesis Significance Testing, a hypothesis statement should lead to a binary outcome (Accept / Reject). If we had to push you for an answer to describe the outcome of the author's primary (or first listed) hypothesis stated within the introduction section, which would you choose?*")
+(19 raters due to Study050 being coded as NA)
+```{r}
+
+part_II_agreement_df %>%
+  filter(metascientist_0_researcher_1 == "0") %>%
+  compute_fleiss_kappa(coder_identity, nhst_hypothesis_outcome)
+
+```
+
+### Q4: PICO Clarity
+```{r}
+
+part_II_agreement_df %>%
+  filter(metascientist_0_researcher_1 == "0") %>%
+  compute_fleiss_kappa(coder_identity, pico_clarity)
+
+```
+
+### Q5: DV(s) Clarity
+```{r}
+
+part_II_agreement_df %>%
+  filter(metascientist_0_researcher_1 == "0") %>%
+  compute_fleiss_kappa(coder_identity, dv_clarity)
+
+```
+
+### Q6: Directional Clarity
+```{r}
+
+part_II_agreement_df %>%
+  filter(metascientist_0_researcher_1 == "0") %>%
+  compute_fleiss_kappa(coder_identity, directionality_clarity)
+
+```
