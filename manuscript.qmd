@@ -2992,6 +2992,10 @@ NHST is intended to serve as a methodological procedure for evaluating support f
 
 \pagebreak
 
+**Acknowledgments**
+
+A huge thank you to all those who participated in the coding of studies during this project, the time and effort put in is very much appreciated.
+
 **CRediT roles**
 
 Gorman, B.T. (Writing – original draft, Writing – review & editing, Software, Project administration, Methodology, Investigation, Formal analysis, Data curation, Conceptualization, Coding), Caldwell, A.R. (Writing – review & editing, Software, Formal analysis), Mesquida, C. (Writing – review & editing, Methodology, Conceptualization), Murphy, J. (Writing – review & editing, Coding), Abt, G. (Writing – review & editing, Coding), Borg, D.N. (Writing – review & editing, Coding), Healy, R. (Writing – review & editing, Coding), Hutchinson, J.C. (Writing – review & editing, Coding), Impellizzeri, F.M. (Writing – review & editing, Coding), Mourot, L. (Writing – review & editing, Coding), Ó Catháin, C. (Writing – review & editing, Coding), Ramsey, H. (Writing – review & editing, Coding), Steele, J. (Writing – review & editing, Coding), Trainor, L.N. (Writing – review & editing, Coding), Warne, J. (Writing – review & editing, Supervision, Methodology, Conceptualization, Coding).
