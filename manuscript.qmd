@@ -3072,3 +3072,6 @@ The authors report there are no competing interests to declare.
 # Funding details
 
 Barry Gorman is funded by Research Ireland - Government of Ireland Postgraduate Scholarship 2025 \[GOIPG/2025/9111\].
+
+# Use of Artificial Intelligence
+AI was not used during the production of this manuscript and all authors have reviewed and take full responsibility of its entire content.
